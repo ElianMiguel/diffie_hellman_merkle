@@ -1,0 +1,38 @@
+\documentclass[12pt,a4paper]{book}
+
+\input{config/preambulo} % Aqui o LaTeX lê todo o código acima
+
+\title{Troca de Chaves de Diffie-Hellman-Merkle}
+\author{Elian Miguel Ferreira Custódio and João Guilherme de Souza Gomes}
+\date{\today}
+
+\makeatletter
+\ifx\abntrefinfo\undefined
+	\newcommand{\abntrefinfo}[3]{}
+\else
+	\renewcommand{\abntrefinfo}[3]{}
+\fi
+\makeatother
+\begin{document}
+\frontmatter
+
+\maketitle
+\tableofcontents
+\listoffigures
+
+\mainmatter
+
+\input{caps/cap01-introducao}
+\input{caps/cap02-desenvolvimento}
+\input{caps/cap03-conclusao}
+\input{caps/cap04-apendice}
+
+\backmatter
+
+\cleardoublepage 
+\addcontentsline{toc}{chapter}{Referências}
+
+\bibliographystyle{abntex2-num}
+\bibliography{refs/bibliografia}
+
+\end{document}
