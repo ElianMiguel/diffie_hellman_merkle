@@ -1,2 +1,20 @@
 \chapter{Introdução}
 \label{cap:introdução}
+
+Neste trabalho, nós abordaremos teoricamente e computacionalmente a Troca de Chaves de Diffie-Hellman-Markle, o primeiro método de criptografia de chave pública, criado em 1976. Primeiramente, nós vamos introduzir brevemente a sua história, e enunciar o problema que o método pretende resolver.
+
+\section{Breve Introdução à Criptografia}
+
+A criptografia é uma área que estuda os métodos para codificar uma mensagem de modo que apenas o seu destinatário consiga interpretá-la. A ideia de criptografia está presente há muito tempo na humanidade. Um dos primeiros métodos do qual se tem conhecimento é a chamada ``Cifra de César'', que consiste em transladar o alfabeto em cada letra de uma palavra, codificando assim a mensagem por meio de uma substituição simples das letras.
+
+No entanto, métodos como este possuem um grande problema: são muito fáceis de se decifrar. É interessante agora fazer uma distinção que está presente em \cite{coutinho2014numeros}: quando um usuário legítimo do código recebe uma mensagem codificada e deseja lê-la, ele \textbf{decodifica} a mensagem. Por outro lado, quando um usuário ilegítimo tenta ler uma mensagem codificada, ele \textbf{decifra} (ou tenta decifrar, pode ser que ele não consiga) a mensagem.
+
+Imagine que uma certa mensagem, digamos, ``CRIPTOGRAFIA'' seja codificada transladando-se cada letra pela próxima. Então, a mensagem fica ``DEJQUPHSBGJB''. Certamente não será necessário muito esforço humano (e menos ainda computacional) para um usuário ilegítimo decifrar esta mensagem. De fato, não é sequer necessário chutar qual é o padrão ao acaso: em toda língua, há letras que são utilizadas mais frequentemente do que outras. Bastaria que o invasor conhecesse um pouco da língua (ou possuísse um computador minimamente funcional) para ele decifrar a mensagem.
+
+Assim sendo, ficou bem clara, com o avanço da tecnologia, a necessidade da criação de novos e melhores métodos para a proteção de informações sensíveis como, por exemplo, os dados bancários de uma pessoa. Não basta que estes códigos sejam difíceis de se decodificar para uma pessoa: é necessário que eles sejam igualmente difíceis para o computador.
+
+Usando o exemplo do banco, é necessário que a mensagem esteja protegida de modo a não ser lida, mesmo se for interceptada por um agente ilegítimo. Ao mesmo tempo, é necessário que o banco possua a completa segurança de que a mensagem recebida foi enviada por um usuário da empresa.
+
+Visando a melhoria da segurança da transação de informações sigilosas, W. Diffie e M. E. Hellman propuseram, em 1976, a ideia de códigos de \textbf{chave pública}, no artigo ``New Directions in Cryptography''. R.C. Merkle, da Universidade da Califórnia, também desenvolveu este conceito de maneira independente. A ideia é que, em um código de chave pública, quem codifica a mensagem não necessariamente sabe decodificar. Em termos práticos, por mais que a regra para se codificar a mensagem seja simples, decodificar a mensagem deve ser uma tarefa muito difícil computacionalmente.
+
+Na próxima seção, nós faremos uma introdução ao método da Troca de Chaves de Diffie-Hellman-Merkle, e também ao Problema do Logaritmo Discreto, cuja dificuldade é a base do método. Nos capítulos seguintes, por sua vez, nós desenvolveremos a teoria matemática que dá base a este método, mostraremos uma implementação computacional, e discutiremos algumas possíveis falhas deste método criptográfico.
