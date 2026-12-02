@@ -1,20 +1,64 @@
 \chapter{Introdução}
 \label{cap:introdução}
 
-Neste trabalho, nós abordaremos teoricamente e computacionalmente a Troca de Chaves de Diffie-Hellman-Markle, o primeiro método de criptografia de chave pública, criado em 1976. Primeiramente, nós vamos introduzir brevemente a sua história, e enunciar o problema que o método pretende resolver.
+Neste trabalho, nós abordaremos teoricamente e computacionalmente a Troca de Chaves de Diffie-Hellman-Merkle, um dos primeiros métodos da criptografia de chave pública, apresentado em 1976. Primeiramente, nós vamos introduzir brevemente a sua história e enunciar o problema que o método pretende resolver.
 
 \section{Breve Introdução à Criptografia}
 
-A criptografia é uma área que estuda os métodos para codificar uma mensagem de modo que apenas o seu destinatário consiga interpretá-la. A ideia de criptografia está presente há muito tempo na humanidade. Um dos primeiros métodos do qual se tem conhecimento é a chamada ``Cifra de César'', que consiste em transladar o alfabeto em cada letra de uma palavra, codificando assim a mensagem por meio de uma substituição simples das letras.
+A criptografia é uma área que estuda, dentre outras coisas, os métodos para codificar uma mensagem de modo que apenas o seu destinatário consiga interpretá-la. A ideia de criptografia está presente há muito tempo na humanidade. Um dos exemplos mais conhecidos de métodos antigos é a chamada ``Cifra de César'', que consiste em transladar cada letra de uma mensagem por um número fixo de posições no alfabeto, codificando assim a mensagem por meio de uma substituição simples das letras.
 
 No entanto, métodos como este possuem um grande problema: são muito fáceis de se decifrar. É interessante agora fazer uma distinção que está presente em \cite{coutinho2014numeros}: quando um usuário legítimo do código recebe uma mensagem codificada e deseja lê-la, ele \textbf{decodifica} a mensagem. Por outro lado, quando um usuário ilegítimo tenta ler uma mensagem codificada, ele \textbf{decifra} (ou tenta decifrar, pode ser que ele não consiga) a mensagem.
 
-Imagine que uma certa mensagem, digamos, ``CRIPTOGRAFIA'' seja codificada transladando-se cada letra pela próxima. Então, a mensagem fica ``DEJQUPHSBGJB''. Certamente não será necessário muito esforço humano (e menos ainda computacional) para um usuário ilegítimo decifrar esta mensagem. De fato, não é sequer necessário chutar qual é o padrão ao acaso: em toda língua, há letras que são utilizadas mais frequentemente do que outras. Bastaria que o invasor conhecesse um pouco da língua (ou possuísse um computador minimamente funcional) para ele decifrar a mensagem.
+Imagine que uma certa mensagem, digamos, ``CRIPTOGRAFIA'', seja codificada substituindo-se cada letra pela próxima. Então, a mensagem fica ``DSJQUPHSBGJB''. Certamente não será necessário muito esforço humano (e menos ainda computacional) para um usuário ilegítimo decifrar esta mensagem. De fato, não há muitas translações possíveis a serem testadas. Além disso, em toda língua, há letras que são utilizadas mais frequentemente do que outras, o que, em mensagens suficientemente longas, permite ao invasor obter informações sobre a regra de substituição utilizada.
 
-Assim sendo, ficou bem clara, com o avanço da tecnologia, a necessidade da criação de novos e melhores métodos para a proteção de informações sensíveis como, por exemplo, os dados bancários de uma pessoa. Não basta que estes códigos sejam difíceis de se decodificar para uma pessoa: é necessário que eles sejam igualmente difíceis para o computador.
+Neste exemplo, o número de posições pelas quais transladamos o alfabeto é o que chamamos de \textbf{chave}. De maneira geral, uma chave é uma informação que parametriza as operações de um sistema criptográfico. Chamamos de \textbf{texto claro} a mensagem original e de \textbf{texto cifrado} a mensagem obtida após a sua codificação.
 
-Usando o exemplo do banco, é necessário que a mensagem esteja protegida de modo a não ser lida, mesmo se for interceptada por um agente ilegítimo. Ao mesmo tempo, é necessário que o banco possua a completa segurança de que a mensagem recebida foi enviada por um usuário da empresa.
+É interessante observar que duas pessoas poderiam utilizar a Cifra de César sem que fosse necessário manter em segredo o funcionamento do método, bastando, em princípio, manter em segredo a chave utilizada. Esta distinção entre o método e a chave é fundamental na criptografia moderna: não se deve depender do desconhecimento, por parte do invasor, do funcionamento do sistema criptográfico.
 
-Visando a melhoria da segurança da transação de informações sigilosas, W. Diffie e M. E. Hellman propuseram, em 1976, a ideia de códigos de \textbf{chave pública}, no artigo ``New Directions in Cryptography''. R.C. Merkle, da Universidade da Califórnia, também desenvolveu este conceito de maneira independente. A ideia é que, em um código de chave pública, quem codifica a mensagem não necessariamente sabe decodificar. Em termos práticos, por mais que a regra para se codificar a mensagem seja simples, decodificar a mensagem deve ser uma tarefa muito difícil computacionalmente.
+Assim sendo, ficou bem clara, com o avanço da tecnologia, a necessidade da criação de novos e melhores métodos para a proteção de informações sensíveis como, por exemplo, os dados bancários de uma pessoa. Não basta que estes códigos sejam difíceis de se decifrar para uma pessoa: é necessário que eles sejam igualmente difíceis para o computador, sem que isso dificulte demasiadamente a tarefa dos usuários legítimos.
 
-Na próxima seção, nós faremos uma introdução ao método da Troca de Chaves de Diffie-Hellman-Merkle, e também ao Problema do Logaritmo Discreto, cuja dificuldade é a base do método. Nos capítulos seguintes, por sua vez, nós desenvolveremos a teoria matemática que dá base a este método, mostraremos uma implementação computacional, e discutiremos algumas possíveis falhas deste método criptográfico.
+Usando o exemplo do banco, é necessário que a mensagem esteja protegida de modo a não ser lida, mesmo se for interceptada por um agente ilegítimo. Ao mesmo tempo, é necessário que o banco possa verificar se a mensagem recebida foi de fato enviada pelo usuário e se ela não foi alterada durante a sua transmissão.
+
+Estas são três preocupações fundamentais da criptografia moderna: a \textbf{confidencialidade}, a \textbf{autenticação} e a \textbf{integridade} das informações. Atualmente, elas estão presentes em atividades tão comuns quanto realizar uma transação bancária, trocar mensagens ou acessar um site na internet.
+
+
+\section{O Problema da Troca de Chaves}
+
+Retornando ao exemplo da Cifra de César. Para que duas pessoas possam se comunicar por meio deste método, é necessário que ambas conheçam o número de posições pelo qual o alfabeto será transladado. Isto é, é necessário que ambas possuam a mesma chave.
+
+Aos sistemas criptográficos em que os usuários compartilham uma chave secreta damos o nome de sistemas de \textbf{chave simétrica}. Ainda que muito mais sofisticados que a Cifra de César, muitos dos métodos criptográficos utilizados atualmente são desta natureza.
+
+Surge, então, um problema: como duas pessoas podem estabelecer uma chave em comum sem que uma terceira pessoa tome conhecimento dela?
+
+Se estas duas pessoas pudessem se encontrar pessoalmente, bastaria que combinassem uma chave antes de iniciar a comunicação. No entanto, imagine que elas estejam em lugares distintos e que o único meio pelo qual possam se comunicar seja um canal que pode ser interceptado. Se uma delas simplesmente enviar a chave à outra, um invasor que intercepte esta comunicação poderá também decodificar as mensagens que vierem a ser trocadas.
+
+Uma possível solução poderia ser codificar a própria chave antes de enviá-la. Mas, para isso, as duas pessoas precisariam possuir previamente uma outra chave, o que nos levaria novamente ao problema inicial.
+
+Com o desenvolvimento das redes de computadores, este problema tornou-se particularmente relevante. Quando uma pessoa acessa pela primeira vez o site de uma empresa, por exemplo, não é razoável exigir que ela tenha combinado previamente uma chave secreta com a empresa para que ambas possam se comunicar de maneira segura.
+
+Visando à melhoria da segurança da transmissão de informações sigilosas, W. Diffie e M. E. Hellman propuseram, em 1976, a ideia de sistemas criptográficos de \textbf{chave pública}, no artigo ``New Directions in Cryptography'' \cite{diffie1976new}. R. C. Merkle, da Universidade da Califórnia, também desenvolveu, de maneira independente, ideias fundamentais para a resolução do problema da distribuição de chaves \cite{merkle1978secure}.
+
+Em um sistema de cifragem de chave pública, cada usuário possui duas chaves: uma \textbf{chave pública}, que pode ser conhecida por qualquer pessoa, e uma \textbf{chave privada}, que deve ser mantida em segredo. A ideia é que quem codifica a mensagem não necessariamente sabe decodificá-la. Em termos práticos, por mais que a regra para se codificar a mensagem seja simples, recuperar a mensagem original sem o conhecimento da chave privada deve ser uma tarefa muito difícil computacionalmente.
+
+Outra possibilidade, apresentada no mesmo artigo, consiste em utilizar informações públicas não para codificar diretamente uma mensagem, mas para permitir que duas pessoas estabeleçam uma chave secreta em comum. Uma vez estabelecida esta chave, elas podem utilizá-la, por exemplo, em um sistema de chave simétrica.
+
+É precisamente esta segunda possibilidade que nos interessa neste trabalho.
+
+
+\section{Troca de Chaves de Diffie-Hellman-Merkle}
+
+O método da Troca de Chaves de Diffie-Hellman-Merkle, apresentado por Diffie e Hellman em seu artigo de 1976, permite que duas pessoas estabeleçam um segredo em comum por meio de um canal público, sem que este segredo seja transmitido pelo canal. A inclusão do nome de Merkle é uma sugestão do próprio Hellman, em reconhecimento à sua contribuição para a ideia de distribuição pública de chaves \cite{hellman2002overview}.
+
+Imagine que duas pessoas, Alice e Bob, desejem estabelecer uma chave em comum. Inicialmente, elas combinam certos parâmetros que podem ser conhecidos por qualquer pessoa. Em seguida, cada uma escolhe, independentemente, um número que mantém em segredo. A partir dos parâmetros públicos e de seus respectivos números secretos, Alice e Bob calculam novos valores, que são então enviados um ao outro.
+
+O interessante é que, utilizando o valor recebido e o seu próprio número secreto, cada um deles consegue realizar uma operação matemática cujo resultado é o mesmo para ambos. Este resultado constitui o segredo compartilhado, a partir do qual uma chave pode ser obtida.
+
+Por outro lado, um invasor que tenha observado toda a comunicação possui os parâmetros públicos e os valores trocados, mas não possui os números secretos de Alice e Bob.
+
+A ideia matemática por trás deste método está na diferença de dificuldade computacional entre duas operações. Enquanto é relativamente simples calcular uma potência de um número módulo um inteiro positivo, recuperar o expoente a partir do resultado desta operação pode ser uma tarefa extremamente difícil. Este último problema é conhecido como o \textbf{Problema do Logaritmo Discreto} \cite{hoffstein2014introduction}.
+
+A dificuldade deste problema e de outros problemas matemáticos a ele relacionados é a base da segurança do método.
+
+A importância da proposta de Diffie, Hellman e Merkle está na possibilidade de estabelecer uma comunicação sigilosa sem a necessidade de combinar previamente uma chave secreta. Esta ideia abriu novas perspectivas para a criptografia e, consequentemente, para o desenvolvimento de sistemas de comunicação seguros em larga escala.
+
+Nos capítulos seguintes, nós desenvolveremos a teoria matemática que dá base a este método, estudaremos seu funcionamento e o Problema do Logaritmo Discreto, mostraremos uma implementação computacional e discutiremos algumas de suas possíveis falhas.
