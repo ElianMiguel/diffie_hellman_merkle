@@ -1,2 +1,129 @@
 \chapter{Desenvolvimento}
 \label{cap:desenvolvimento}
+
+Neste capítulo, nós desenvolveremos a teoria matemática por trás da Troca de Chaves de Diffie-Hellman, discutiremos os seus limites e aplicações, e desenvolveremos os experimentos computacionais relacionados a este tema.
+
+\section{Conceitos Matemáticos Fundamentais}
+
+O método da troca de chaves desenvolvido por Diffie e por Hellman, assim como quase todo método criptográfico, é baseado na Teoria dos Números que, por sua vez, utiliza vários conceitos de Álgebra Abstrata. Especificamente, os dois autores baseiam-se no Problema do Logaritmo Discreto, que se localiza ``no espaço'' dos corpos finitos da forma $(\mathbb{Z}/p\mathbb{Z})^\times$, onde $p$ é um número primo.
+
+Antes, porém, de chegar ao conceito de corpo, vamos passar por alguns conceitos anteriores da Álgebra, que facilitarão a nossa linguagem. Esta seção inteira está baseada em \cite{castro_algebra_criptografia}.
+
+\begin{Definition}[Operação Binária]
+	Seja $S$ um conjunto não-vazio qualquer. Uma \textbf{operação binária} (ou simplesmente \textbf{operação}) é uma função $*:S\times S\to S$ tal que $*(a, b) = a * b$.
+\end{Definition}
+
+Normalmente, utiliza-se a notação $a * b$ ao invés de $*(a, b)$. Tendo definido o conceito de operação, podemos definir o que é um grupo:
+
+\begin{Definition}[Grupo]
+	Considere um conjunto $G$ e uma operação $*:G\times G\to G$. A tupla $(G, *)$ é dita ser um \textbf{grupo} se satisfaz os seguintes axiomas:
+	
+	$\mathbf{1)}$\textbf{Associatividade:} Dados $a, b, c\in G$, vale $(a * b) * c = a * (b * c)$.
+	
+	$\mathbf{2)}$\textbf{Existência do Elemento Neutro:} Para todo $a\in G$, existe $e\in G$ tal que $e * a = a * e = a$.
+	
+	$\mathbf{3)}$\textbf{Existência do Inverso:} Para todo $a\in G$, existe $b\in G$ tal que $a * b = b * a = e$.
+\end{Definition}
+
+Da definição de grupo, é fácil demonstrar que o elemento neutro é único e que o inverso de um elemento é único. Não o faremos aqui, pois não é o foco deste texto. Em decorrência da unicidade do elemento neutro, nós costumamos representá-lo pelo símbolo $1$ em notação multiplicativa. Por outro lado, se estivermos usando a notação aditiva $+$ (como, por exemplo, no caso do grupo dos inteiros $\mathbb{Z}$ com a operação habitual de adição), o elemento neutro é representado pelo símbolo $0$.
+
+De igual modo, em notação multiplicativa, nós podemos representar $a\cdot b$ por $ab$, mas nós não costumamos fazer isto em notação aditiva. Por sua vez, se em notação multiplicativa, o inverso é representado por $a^{-1}$, em notação aditiva costuma-se representá-lo por $-a$.
+
+Um conceito que será importante na definição de anel é o de grupo abeliano.
+
+\begin{Definition}[Grupo Abeliano]
+	Um grupo $(G, *)$ é dito ser \textbf{abeliano} se satisfaz a propriedade comutativa, ou seja, se dados $a, b\in G$, vale $a * b = b * a$.
+\end{Definition}
+
+Nós podemos agora definir o conceito de anel:
+
+\begin{Definition}[Anel]
+	Considere um conjunto $A$ no qual estão definidas duas operações $+:A\times A\to A$ e $\cdot:A\times A\to A$. Então, a tripla $(A, +, \cdot)$ é dita ser um \textbf{corpo} se:
+	
+	$\mathbf{1)}$ $(A, +)$ é um grupo abeliano.
+	
+	$\mathbf{2)}$ Dados $a, b, c\in A$, tem-se $(a\cdot b)\cdot c = a\cdot(b\cdot c)$.
+	
+	$\mathbf{3)}$ Existe $1\in A$ tal que, para todo $a\in A$, tem-se $1\cdot a = a\cdot 1 = a$.
+	
+	$\mathbf{4)}$ Dados $a, b, c\in A$, tem-se $a\cdot (b + c) = a\cdot b + a\cdot c$ e $(b + c)\cdot a = b\cdot a + c\cdot a$.
+\end{Definition}
+
+Podemos perceber que, se $A$ é um anel e se $a, b\in A$, então não necessariamente se tem $a\cdot b = b\cdot a$. Então, podemos fazer a seguinte definição:
+
+\begin{Definition}[Anel Comutativo]
+	Um anel $(A, +, \cdot)$ é dito um \textbf{anel comutativo} se, dados $a, b\in A$, tem-se $a\cdot b = b\cdot a$.
+\end{Definition}
+
+É interessante notar que, diferentemente dos grupos, para os quais se exige que todo elemento possua um inverso, a definição de anel não exige que todo elemento $a$ possua um inverso multiplicativo (apenas um inverso aditivo, afinal, se $(A, +)$ é um grupo, então todo elemento deve possui um inverso relativo à operação deste grupo). Assim sendo, nós podemos fazer a seguinte definição:
+
+\begin{Definition}[Conjunto das Unidades de um Anel]
+	Seja $(A, +, \cdot)$ um anel. Definimos o \textbf{conjunto das unidades} de $A$ como:
+	
+	$$
+	\mathcal{U}(A) = \{a\in A \mid \exists a^{-1}; a\cdot a^{-1} = a^{-1}\cdot a = 1\}.
+	$$
+\end{Definition}
+
+A rigor, nós deveríamos provar que, se um elemento de um anel possui um inverso multiplicativo, este inverso é único, antes de utilizar este fato na definição. Porém, como não é este o foco do texto, vamos prosseguir.
+
+Chegamos, assim, às definições que efetivamente utilizaremos para construir a teoria da troca de chaves:
+
+\begin{Definition}[Corpo]
+	Seja $(K, +, \cdot)$ um anel. Se $\mathcal{U}(K) = K\textbackslash\{0\}$, dizemos que $K$ é um \textbf{corpo}.
+\end{Definition}
+
+Se um certo corpo $K$ possuir um número finito de elementos, dizemos que $K$ é um \textbf{corpo finito}. A Troca de Chaves de Diffie-Hellman utiliza o corpo $\mathbb{Z}_{p}$, onde $p$ é um número primo.
+
+\section{A Troca de Chaves de Diffie-Hellman}
+
+Agora, nós desenvolveremos alguns conceitos que foram discutidos no artigo de Diffie e Hellman. Particulamente, abordaremos o Problema do Logaritmo Discreto; e o método da troca de chaves em si. Esta seção está baseada em \cite{diffie1976new}.
+
+Primeiramente, vamos definir o conceito de sistema criptográfico.
+
+\begin{Definition}[Sistema Criptográfico]
+	Um \textbf{sistema criptográfico} é uma família $\{S_K\}_{k\in K}$ de transformações invertíveis
+	
+	$$
+	S_{K}: \{P\}\to \{C\}
+	$$
+	
+	de um espaço $\{P\}$ de mensagens em texto simples para um espaço $\{C\}$ de mensagens cifradas. O parâmetro $K$ é chamado \textbf{chave} e é escolhido de um conjunto finito $\{K\}$, chamado de \textbf{espaço de chaves}.
+\end{Definition}
+
+Se o espaço $\{P\}$ e o espaço $C$ forem iguais, podemos denotá-los por $\{M\}$. Quando pensamos em Criptografia, estamos preocupados que a transmissão de mensagens seja segura. Ou seja, nós queremos que toda mensagem só possa ser decodificada pelo legítimo destinatário. Neste contexto, faz sentido a seguinte definição:
+
+\begin{Definition}[Computacionalmente Inviável]
+	Nós chamamos uma tarefa de \textbf{computacionalmente inviável} se o seu custo, medido pela quantidade de memória utilizada ou pelo tempo de execução, for finito, porém excessivamente grande.
+\end{Definition}
+
+De fato, se tivéssemos tempo infinito, nós poderíamos construir um algoritmo que simplesmente chuta mensagens aleatórias até descobrir a mensagem verdadeira. Por outro lado, se tivéssemos à disposição memória infinita, nós poderíamos processar uma quantidade infinita de informações em um segundo. Sob estas duas hipóteses, nenhum sistema criptográfico seria seguro; mas felizmente não é este o caso. Então, busca-se métodos que se utilizem destas duas limitações para que as mensagens possam ser transmitidas da forma mais segura possível.
+
+Um método seguro, de fato, não é aquele que nunca vai ser quebrado: é aquele que demanda um esforço computacional tão grande para ser quebrado que, na prática, nunca (ou quase nunca) o será.
+
+Neste sentido, surge o problema que o artigo explora. Até então, os sistemas de distribuição de chaves dependiam da privacidade da sua distribuição. Por exemplo, em hipótese alguma uma empresa colocaria em um banco de dados público a sua chave. A transmissão deveria ocorrer de uma forma fisicamente segura (por exemplo, por um mensageiro de confiança, levando as chaves em uma carta). Porém, com o advento e a propagação de novos e mais rápidos sistemas de comunicação, a transmissão física de chaves tornou-se inviável, dado que as informações passaram a chegar mais rápido.
+
+A partir disto, Diffie e Hellman estabelecem o conceito de criptografia de chave pública, e propõem um método para que a troca de chaves entre dois usuários possa ocorrer de forma pública e, ao mesmo tempo, segura.
+
+\begin{Definition}[Sistema Criptográfico de Chave Pública]
+	Um \textbf{sistema criptográfico de chave pública} é um par de famílias $\{E_K\}_{k\in K}$ e $\{D_K\}_{k\in K}$ de algoritmos representando transformações invertíveis,
+	
+	$$
+	E_{K}:\{M\}\to\{M\}
+	$$
+	
+	$$
+	D_{K}:\{M\}\to\{M\}
+	$$
+	em um espaço finito de mensagens $\{M\}$, tal que:
+	
+	$\mathbf{1)}$ Para todo $K\in\{K\}$, $E_K$ é a inversa de $D_K$;
+	
+	$\mathbf{2)}$ Para todo $K\in\{K\}$ e $M\in\{M\}$, os algoritmos $E_K$ e $D_K$ são fáceis de computar;
+	
+	$\mathbf{3)}$ Para quase todo $K\in\{K\}$, cada algoritmo facilmente computável equivalente a $D_K$ é computacionalmente inviável de se derivar a partir de $E_K$;
+	
+	$\mathbf{4)}$ Para todo $K\in\{K\}$, é viável calcular os pares inversos $E_K$ e $D_K$ a partir de $K$.
+\end{Definition}
+
+Por sua vez, um sistema público de distribuição de chaves é um método para que a troca de chaves possa ocorrer de modo seguro por meio de um canal inseguro. No artigo, Diffie e Hellman propõem um método que se baseia na dificuldade Problema do Logaritmo Discreto (que será explicado a seguir) para que tal transferência possa ocorrer de maneira pública e segura.
