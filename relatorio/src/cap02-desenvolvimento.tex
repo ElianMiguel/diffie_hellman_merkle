@@ -592,14 +592,14 @@ O que ela deseja determinar, entretanto, é $S=g^{ab}\bmod p$.
 
 Podemos formalizar este problema da seguinte maneira:
 
-\begin{Definition}[Problema Computacional de Diffie-Hellman]
+\begin{Definition}[Problema Computacional de Diffie-Hellman-Merkle]
 	Seja $G=\langle g\rangle$ um grupo cíclico finito de ordem $n$. Dados os elementos
 	
 	\[
 	g,\quad g^a\quad\text{e}\quad g^b,
 	\]
 	
-	o \textbf{Problema Computacional de Diffie-Hellman} consiste em determinar o elemento $g^{ab}$.
+	o \textbf{Problema Computacional de Diffie-Hellman-Merkle} consiste em determinar o elemento $g^{ab}$.
 \end{Definition}
 
 Uma maneira de Eva resolver este problema seria determinar o expoente $a$ a partir de $g$ e de $A$. Uma vez encontrado $a$, bastaria calcular $B^a$.
@@ -639,7 +639,7 @@ Assim sendo, a hipótese diretamente relacionada à dificuldade de recuperar o s
 
 O fato de o Problema do Logaritmo Discreto poder ser resolvido não é, por si só, um problema para a segurança da troca de chaves. O que nos interessa é saber quanto esforço computacional será necessário para resolvê-lo.
 
-Nesta seção, baseando-nos principalmente em \cite{hoffstein2008introduction}, estudaremos algumas maneiras de resolver este problema e veremos como a escolha do grupo no qual realizamos nossas operações interfere na segurança do método.
+Nesta seção, baseando-nos principalmente em \cite{hoffstein2014introduction}, estudaremos algumas maneiras de resolver este problema e veremos como a escolha do grupo no qual realizamos nossas operações interfere na segurança do método.
 
 
 \subsection{A Dificuldade do Logaritmo Discreto}
