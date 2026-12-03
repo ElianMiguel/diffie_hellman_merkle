@@ -24,13 +24,13 @@ Estas são três preocupações fundamentais da criptografia moderna: a \textbf{
 
 \section{O Problema da Troca de Chaves}
 
-Retornando ao exemplo da Cifra de César. Para que duas pessoas possam se comunicar por meio deste método, é necessário que ambas conheçam o número de posições pelo qual o alfabeto será transladado. Isto é, é necessário que ambas possuam a mesma chave.
+Retornando ao exemplo da Cifra de César, para que duas pessoas possam se comunicar por meio deste método, é necessário que ambas conheçam o número de posições pelo qual o alfabeto será transladado. Isto é, é necessário que ambas possuam a mesma chave.
 
 Aos sistemas criptográficos em que os usuários compartilham uma chave secreta damos o nome de sistemas de \textbf{chave simétrica}. Ainda que muito mais sofisticados que a Cifra de César, muitos dos métodos criptográficos utilizados atualmente são desta natureza.
 
 Surge, então, um problema: como duas pessoas podem estabelecer uma chave em comum sem que uma terceira pessoa tome conhecimento dela?
 
-Se estas duas pessoas pudessem se encontrar pessoalmente, bastaria que combinassem uma chave antes de iniciar a comunicação. No entanto, imagine que elas estejam em lugares distintos e que o único meio pelo qual possam se comunicar seja um canal que pode ser interceptado. Se uma delas simplesmente enviar a chave à outra, um invasor que intercepte esta comunicação poderá também decodificar as mensagens que vierem a ser trocadas.
+Se estas duas pessoas pudessem se encontrar pessoalmente, bastaria que combinassem uma chave antes de iniciar a comunicação. No entanto, imagine que elas estejam em lugares distintos e que o único meio pelo qual possam se comunicar seja um canal que pode ser interceptado. Se uma delas simplesmente enviar a chave à outra, um invasor que intercepte esta comunicação poderá também decifrar as mensagens que vierem a ser trocadas.
 
 Uma possível solução poderia ser codificar a própria chave antes de enviá-la. Mas, para isso, as duas pessoas precisariam possuir previamente uma outra chave, o que nos levaria novamente ao problema inicial.
 
