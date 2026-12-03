@@ -1,0 +1,14 @@
+{
+  "name": "dhm-lab",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.8"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-isolation=none tests/*.test.js",
+    "smoke": "node tests/smoke.test.js",
+    "build": "node scripts/build.mjs"
+  }
+}

@@ -1,0 +1,2593 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DHM Lab · Troca de chaves</title><style>:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#202e40;background:#f9f9f5;font-size:16px;--navy:#1b2f48;--blue:#1d4ed8;--green:#047857;--line:#ccd1d4}
+*{box-sizing:border-box}body{margin:0}header{min-height:64px;background:var(--navy);color:white;display:flex;align-items:center;gap:20px;padding:10px 3vw}.brand{font:700 25px Georgia,serif;white-space:nowrap}.brand b{display:inline-grid;place-items:center;color:#d9edbb;border:1px solid #91a88c;border-radius:8px;width:40px;height:38px;font-style:italic;margin-right:6px}.discipline{color:#d6dce4;font-size:.94rem}#session{margin-left:auto;font:14px monospace;color:#d9edbb}.mode{font-size:14px}.mode select{background:var(--navy);color:#fff;border-color:#8b99a9;margin-left:5px}
+.layout{display:grid;grid-template-columns:215px minmax(0,1fr);max-width:1640px;margin:auto;min-height:calc(100vh - 64px)}aside{padding:36px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column}nav{display:grid;gap:8px}nav button{width:100%;text-align:left;background:transparent;border:0;color:#414f5b;padding:13px 12px}nav button[aria-current=step]{background:#e2ebd9;color:#243c28}nav small{font:14px monospace;margin-right:10px}.sidefoot{font-size:13px;line-height:1.6;margin:auto 12px 0;padding-top:32px;color:#50616e}
+main{width:100%;max-width:1350px;padding:30px clamp(18px,3.2vw,55px)}h1,h2,h3,p{margin:0}h1{font:500 clamp(34px,4vw,64px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:7px 0}h2{font:500 26px Georgia,serif}h3{font-size:19px}.kicker,th,.label{font:700 12px/1.4 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.12em}.kicker{color:#546c4e}#intro{font-size:18px;line-height:1.45;color:#495663;margin-bottom:20px}
+button,select,input,textarea{font:inherit}button,select{border:1px solid #a6b1ba;border-radius:6px;padding:8px 12px;background:#fff;color:var(--navy)}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #a75300;outline-offset:3px}button:disabled{opacity:.6;cursor:wait}.primary{background:var(--navy);color:white;border-color:var(--navy);padding:11px 18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.spread{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.cell{border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;background:#fff;padding:14px;min-width:0}.cell.bob{border-top-color:var(--green)}.channel{background:#CBD5E1;color:#1E293B;border-color:#64748B}.label{display:block;margin-bottom:8px}.formula{font:22px/1.5 Georgia,serif}.output,code,pre{font:15px/1.45 monospace;overflow-wrap:anywhere;white-space:pre-wrap}.output{display:block;margin-top:6px}input[type=text]{width:100%;border:1px solid #8595a3;border-radius:5px;padding:9px}.muted{color:#4e5c67;font-size:14px}.action{margin-top:12px}.message{font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere}.note,#notice:not(:empty){border-left:3px solid #759264;padding:9px 14px;background:#eaf0e4;margin-top:15px}#notice:empty,#lab:empty{display:none}details{margin-top:10px}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}td{font-variant-numeric:tabular-nums}.scroll{overflow:auto;max-height:360px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}aside{padding:8px 15px;border:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav button{width:auto;white-space:nowrap}.sidefoot{display:none}main{padding-top:18px}.discipline{display:none}}@media(max-width:650px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#session{font-size:12px}.mode{margin-left:auto}.cell{padding:12px}nav button{font-size:14px;padding:8px}.box{padding:12px}}
+.wheel{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:15px 0}.wheel b{display:grid;place-items:center;border:1px solid #8eaa85;background:#edf1e6;border-radius:50%;width:36px;height:36px;font:18px Georgia,serif}.wheel i{color:#596b57}details p{margin-top:8px;line-height:1.5}.cell p,.box>p{line-height:1.5}.cell p{margin-top:6px}
+#lab .box{margin-top:24px}#lab .row{gap:8px}#lab p:not(:empty){margin-top:8px}figure{margin:15px 0}figcaption{font-weight:650;margin-bottom:8px}.barrow{display:grid;grid-template-columns:minmax(130px,2fr) minmax(50px,4fr) minmax(62px,1fr);align-items:center;gap:10px;font-size:14px;line-height:1.65}.axis{height:9px;border-left:1px solid #77879b;background:#edf0f2}.axis b{background:#416491;display:block;height:100%}.barrow:last-child .axis b{background:#4d795e}.barrow>span:last-child{font-variant-numeric:tabular-nums}.scroll{max-width:100%}.mode select,button,summary{touch-action:manipulation}
+footer{display:flex;justify-content:flex-end;margin:14px 0 0}footer button{border:0;background:transparent;color:#324e36}#cipher,.message{display:block;max-height:110px;overflow:auto}#record{max-height:52vh;overflow:auto}.cell .label{color:#264c83}.cell.bob .label{color:#236649}.cell.channel .label{color:#1e293b}body{font-family:"Segoe UI",Inter,Arial,sans-serif}button[aria-current=step]{box-shadow:inset 3px 0 #496b44}#time{font-variant-numeric:tabular-nums}#lab button:disabled{cursor:default;opacity:.54}
+figure svg{width:100%;max-height:260px;display:block}figure svg text{font:13px "Segoe UI",sans-serif;fill:#394653}.legend{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:14px;margin:8px 0}.box .scroll td{white-space:nowrap}
+</style></head>
+<body>
+<header><div class="brand"><b aria-hidden="true">gˣ</b> DHM Lab</div><span class="discipline">Álgebra e criptografia</span><span id="session">Sessão X</span><label class="mode">Modo <select id="mode"><option>Apresentação</option><option>Laboratório</option></select></label></header>
+<div class="layout"><aside><nav id="nav" aria-label="Capítulos"></nav><div class="sidefoot">Troca de chaves<br><strong>Diffie–Hellman–Merkle</strong></div></aside>
+<main><div class="row spread"><div class="kicker" id="chapter">Capítulo 1 de 5 · Comunicação</div><span class="muted" id="time"></span></div><h1 id="title">O segredo compartilhado</h1><p id="intro">Como Alice e Bob chegam ao mesmo número por um canal público?</p>
+<section id="content"></section><p role="status" id="notice" aria-live="polite"></p><footer><button id="next"></button></footer><section id="lab"></section></main></div>
+<noscript>Ative JavaScript para calcular as trocas locais.</noscript>
+<script type="application/json" id="sample-E1">{"schemaVersion":1,"appVersion":"0.5.0","runId":"cb1459d0-1c51-418d-a737-8d422d8158f8","experimentId":"E1","createdAt":"2026-12-03T10:11:25.792Z","environment":{"runtime":"Node.js 24.22.0","userAgent":"Node.js/24","os":"linux","cpu":null},"config":{"groups":["E1-12","E1-16","E1-20"],"count":2,"repetitions":1,"warmup":1,"batchSize":8,"allow36":false,"fixtures":"scientific-v1","sampling":"prefix-per-stratum","dispersion":"min-max","limits":{"search":"1000000","entries":"150000","trace":200,"taskMs":10000,"batchMs":120000}},"runStatus":"completed","rows":[{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"12","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.002304500000001042,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"48","square":"32","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.006862250000004622,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"434","square":"0","inverse":"0","compare":"435","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.2328347500000021,"batchSize":8,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"12","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0017989999999983297,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"33","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"33","peakEntries":"33","elapsedMs":0.019702124999994908,"batchSize":8,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"13","square":"0","inverse":"0","compare":"0","lookup":"14","insert":"0","peakEntries":"33","elapsedMs":0.006331500000001711,"batchSize":8,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-12/full/1","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"641","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"12","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0014953750000046284,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"10","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.001403375000002427,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"42","square":"30","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.00556075000000078,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"304","square":"0","inverse":"0","compare":"305","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.10075312499999711,"batchSize":8,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"10","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0014692499999995334,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"33","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"33","peakEntries":"33","elapsedMs":0.01859774999999786,"batchSize":8,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"9","square":"0","inverse":"0","compare":"0","lookup":"10","insert":"0","peakEntries":"33","elapsedMs":0.004631250000002751,"batchSize":8,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-12/full/2","groupId":"E1-12","p":"2063","g":"4","n":"1031","target":"1785","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"10","square":"8","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0014701249999973243,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.002469874999995625,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"80","square":"52","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.00959187499999814,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"15782","square":"0","inverse":"0","compare":"15783","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":5.480583000000024,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.004729500000003384,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"129","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"129","peakEntries":"129","elapsedMs":0.0764960000000201,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"122","square":"0","inverse":"0","compare":"0","lookup":"123","insert":"0","peakEntries":"129","elapsedMs":0.05089100000003555,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-16/full/1","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"14727","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0027013749999937886,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.002428250000001242,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"78","square":"52","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.00903062500000118,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"8575","square":"0","inverse":"0","compare":"8576","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":2.6168390000000272,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0025924999999986653,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"129","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"129","peakEntries":"129","elapsedMs":0.0699210000000221,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"66","square":"0","inverse":"0","compare":"0","lookup":"67","insert":"0","peakEntries":"129","elapsedMs":0.02695499999998674,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-16/full/2","groupId":"E1-16","p":"32843","g":"4","n":"16421","target":"16470","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"21","square":"13","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0022978750000035575,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"28","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0029828750000007176,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"100","square":"64","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.010926250000004245,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"202237","square":"0","inverse":"0","compare":"202238","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":91.27197699999999,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"28","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0043041249999973274,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"513","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"513","peakEntries":"513","elapsedMs":0.4013859999999454,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"394","square":"0","inverse":"0","compare":"0","lookup":"395","insert":"0","peakEntries":"513","elapsedMs":0.257253999999989,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-20/full/1","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"29860","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"28","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0040875000000042405,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"one_power","repetition":1,"status":"completed","metrics":{"mul":"27","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.003968000000000416,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"dhm","strategy":"individual","phase":"four_powers","repetition":1,"status":"completed","metrics":{"mul":"100","square":"64","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.01675712499999804,"batchSize":8,"timingScope":"four_powers","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"195281","square":"0","inverse":"0","compare":"195282","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":77.59024299999999,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"27","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.0032516249999972047,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"513","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"513","peakEntries":"513","elapsedMs":0.2713749999999777,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"380","square":"0","inverse":"0","compare":"0","lookup":"381","insert":"0","peakEntries":"513","elapsedMs":0.17204800000001796,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E1/E1-20/full/2","groupId":"E1-20","p":"524387","g":"4","n":"262193","target":"492443","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"additional_power","repetition":1,"status":"completed","metrics":{"mul":"27","square":"17","inverse":"0","compare":"0","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.004033749999997838,"batchSize":8,"timingScope":"power","traceTruncated":false},"recoveredValid":null,"reason":null}]}</script>
+<script type="application/json" id="sample-E2">{"schemaVersion":1,"appVersion":"0.5.0","runId":"f5e0d2db-e89e-487f-8dd2-0bdf510421e5","experimentId":"E2","createdAt":"2026-12-03T10:11:26.225Z","environment":{"runtime":"Node.js 24.22.0","userAgent":"Node.js/24","os":"linux","cpu":null},"config":{"groups":["X","X-fraco"],"count":2,"repetitions":1,"warmup":1,"batchSize":8,"allow36":false,"fixtures":"scientific-v1","sampling":"prefix-per-stratum","dispersion":"min-max","limits":{"search":"1000000","entries":"150000","trace":200,"taskMs":10000,"batchMs":120000}},"runStatus":"completed","rows":[{"caseId":"E2/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"4232294","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"123875","square":"0","inverse":"0","compare":"123876","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":56.60224600000004,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"4232294","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.4142980000000307,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E2/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"4232294","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"170","square":"0","inverse":"0","compare":"0","lookup":"171","insert":"0","peakEntries":"725","elapsedMs":0.06876599999998234,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"15010007","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"160919","square":"0","inverse":"0","compare":"160920","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":74.81557499999997,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"15010007","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.5378080000000409,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E2/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"15010007","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"221","square":"0","inverse":"0","compare":"0","lookup":"222","insert":"0","peakEntries":"725","elapsedMs":0.14365599999996448,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X-fraco/full/1","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"3374377","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"19","square":"0","inverse":"0","compare":"20","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.010856125000003658,"batchSize":8,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X-fraco/full/1","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"3374377","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"6","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"6","peakEntries":"6","elapsedMs":0.00720562499999744,"batchSize":8,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E2/X-fraco/full/1","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"3374377","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"3","square":"0","inverse":"0","compare":"0","lookup":"4","insert":"0","peakEntries":"6","elapsedMs":0.0035958750000020245,"batchSize":8,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X-fraco/full/2","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"8038696","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"31","square":"0","inverse":"0","compare":"32","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.015551625000000513,"batchSize":8,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E2/X-fraco/full/2","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"8038696","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"6","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"6","peakEntries":"6","elapsedMs":0.006632874999993987,"batchSize":8,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E2/X-fraco/full/2","groupId":"X-fraco","p":"16779809","g":"3101944","n":"32","target":"8038696","policy":"full","sessionId":null,"degenerate":false,"algorithm":"bsgs","strategy":"individual","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"5","square":"0","inverse":"0","compare":"0","lookup":"6","insert":"0","peakEntries":"6","elapsedMs":0.004450000000005616,"batchSize":8,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null}]}</script>
+<script type="application/json" id="sample-E3">{"schemaVersion":1,"appVersion":"0.5.0","runId":"66e2b6d9-f19c-49d2-b438-0c878c986508","experimentId":"E3","createdAt":"2026-12-03T10:11:26.510Z","environment":{"runtime":"Node.js 24.22.0","userAgent":"Node.js/24","os":"linux","cpu":null},"config":{"groups":["X"],"count":2,"repetitions":1,"warmup":1,"batchSize":8,"allow36":false,"fixtures":"scientific-v1","sampling":"prefix-per-stratum","dispersion":"min-max","limits":{"search":"1000000","entries":"150000","trace":200,"taskMs":10000,"batchMs":120000}},"runStatus":"completed","rows":[{"caseId":"E3/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"7142742","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"132513","square":"0","inverse":"0","compare":"132514","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":68.05119400000001,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E3/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"7683069","policy":"full","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"384940","square":"0","inverse":"0","compare":"384941","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":166.19472599999995,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E3/X/restricted/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"7738173","policy":"restricted","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"78","square":"0","inverse":"0","compare":"78","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.03663800000003903,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E3/X/restricted/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"7600461","policy":"restricted","sessionId":null,"degenerate":false,"algorithm":"exhaustive","strategy":"individual","phase":"search","repetition":1,"status":"solved","metrics":{"mul":"33","square":"0","inverse":"0","compare":"33","lookup":"0","insert":"0","peakEntries":"0","elapsedMs":0.012892999999849053,"batchSize":1,"timingScope":"exhaustive","traceTruncated":false},"recoveredValid":true,"reason":null}]}</script>
+<script type="application/json" id="sample-E4">{"schemaVersion":1,"appVersion":"0.5.0","runId":"cc4446bb-4729-4b75-af77-36fcd3e0302c","experimentId":"E4","createdAt":"2026-12-03T10:11:26.974Z","environment":{"runtime":"Node.js 24.22.0","userAgent":"Node.js/24","os":"linux","cpu":null},"config":{"groups":["X"],"count":5,"repetitions":1,"warmup":1,"batchSize":8,"allow36":false,"fixtures":"scientific-v1","sampling":"prefix-per-stratum","dispersion":"min-max","limits":{"search":"1000000","entries":"150000","trace":200,"taskMs":10000,"batchMs":120000}},"runStatus":"completed","rows":[{"caseId":"E4/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"1935784","policy":"full","sessionId":"71d2634dc1500a18aab95dc301d33bee","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.41274299999986397,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"1935784","policy":"full","sessionId":"71d2634dc1500a18aab95dc301d33bee","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"305","square":"0","inverse":"0","compare":"0","lookup":"306","insert":"0","peakEntries":"725","elapsedMs":0.13932499999987158,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"603325","policy":"full","sessionId":"506a96f64a22f51eb4b6f32467589561","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.40089400000010755,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"603325","policy":"full","sessionId":"506a96f64a22f51eb4b6f32467589561","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"487","square":"0","inverse":"0","compare":"0","lookup":"488","insert":"0","peakEntries":"725","elapsedMs":0.21850999999992382,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/3","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"822078","policy":"full","sessionId":"d4a446c90747f52b8e77037f9ef416e2","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.42317899999989095,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/3","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"822078","policy":"full","sessionId":"d4a446c90747f52b8e77037f9ef416e2","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"315","square":"0","inverse":"0","compare":"0","lookup":"316","insert":"0","peakEntries":"725","elapsedMs":0.1640350000000126,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/4","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"216309","policy":"full","sessionId":"25c42b795f6417903ce406273c1ca824","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":1.6957429999999931,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/4","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"216309","policy":"full","sessionId":"25c42b795f6417903ce406273c1ca824","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"413","square":"0","inverse":"0","compare":"0","lookup":"414","insert":"0","peakEntries":"725","elapsedMs":0.18876300000010815,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/5","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"3823132","policy":"full","sessionId":"dff1e97011cac2f01ae62c3c5d95d424","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.7827440000000934,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/5","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"3823132","policy":"full","sessionId":"dff1e97011cac2f01ae62c3c5d95d424","degenerate":false,"algorithm":"bsgs","strategy":"independent","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"351","square":"0","inverse":"0","compare":"0","lookup":"352","insert":"0","peakEntries":"725","elapsedMs":0.2767999999998665,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"1935784","policy":"full","sessionId":"71d2634dc1500a18aab95dc301d33bee","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"prepare","repetition":1,"status":"completed","metrics":{"mul":"725","square":"0","inverse":"1","compare":"0","lookup":"0","insert":"725","peakEntries":"725","elapsedMs":0.42937700000015866,"batchSize":1,"timingScope":"prepare","traceTruncated":false},"recoveredValid":null,"reason":null},{"caseId":"E4/X/full/1","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"1935784","policy":"full","sessionId":"71d2634dc1500a18aab95dc301d33bee","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"305","square":"0","inverse":"0","compare":"0","lookup":"306","insert":"0","peakEntries":"725","elapsedMs":0.1378859999999804,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/2","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"603325","policy":"full","sessionId":"506a96f64a22f51eb4b6f32467589561","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"487","square":"0","inverse":"0","compare":"0","lookup":"488","insert":"0","peakEntries":"725","elapsedMs":0.21600400000011177,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/3","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"822078","policy":"full","sessionId":"d4a446c90747f52b8e77037f9ef416e2","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"315","square":"0","inverse":"0","compare":"0","lookup":"316","insert":"0","peakEntries":"725","elapsedMs":0.14215699999999742,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/4","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"216309","policy":"full","sessionId":"25c42b795f6417903ce406273c1ca824","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"413","square":"0","inverse":"0","compare":"0","lookup":"414","insert":"0","peakEntries":"725","elapsedMs":0.28597500000000764,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null},{"caseId":"E4/X/full/5","groupId":"X","p":"16779809","g":"6516363","n":"524369","target":"3823132","policy":"full","sessionId":"dff1e97011cac2f01ae62c3c5d95d424","degenerate":false,"algorithm":"bsgs","strategy":"reused","phase":"query","repetition":1,"status":"solved","metrics":{"mul":"351","square":"0","inverse":"0","compare":"0","lookup":"352","insert":"0","peakEntries":"725","elapsedMs":0.18194799999992028,"batchSize":1,"timingScope":"query","traceTruncated":false},"recoveredValid":true,"reason":null}]}</script>
+<script type="text/plain" id="worker-code">(() => {
+"use strict";
+const module2 = {"classification":"private-benchmark","seed":"DHM-LAB/fixtures/v1","series":{"E1/E1-12/full":[["434","465"],["304","236"],["11","369"],["276","1016"],["640","24"],["157","168"],["144","98"],["262","783"],["400","566"],["598","100"],["496","924"],["312","652"]],"E1/E1-16/full":[["15782","13414"],["8575","9556"],["15782","7454"],["10632","12071"],["13164","869"],["1212","6966"],["113","6924"],["10781","11630"],["16065","3856"],["6469","13367"],["2190","4160"],["2581","5344"]],"E1/E1-20/full":[["202237","34942"],["195281","55900"],["27193","258894"],["56064","104934"],["70430","144580"],["198308","173140"],["25800","93000"],["139067","181196"],["216086","170590"],["14262","85186"],["258379","29495"],["187759","230688"]],"E1/E1-24/full":[["4024247","3947092"],["1786705","689783"],["1365916","3384553"],["1128191","699274"],["3949291","356077"],["274058","278829"],["3706","3522512"],["2096460","2903823"],["3861513","551634"],["51982","3764659"],["3092412","1242386"],["2176285","1707698"]],"E1/E1-28/full":[["39739872","47059747"],["29533927","13241622"],["62596106","10790202"],["42468555","13484004"],["32819729","13662320"],["43745065","10680564"],["19769880","60007961"],["43370882","29499594"],["4118837","10301848"],["23736258","53631178"],["35210141","50771822"],["66633889","29203520"]],"E1/E1-32/full":[["941418037","201179557"],["1056077359","208317852"],["605697201","581262502"],["751001974","703600191"],["723521596","379788015"],["98942828","999293363"],["591402608","783806369"],["385214225","115534345"],["300034737","537534554"],["11514735","27326843"],["684476928","1072801138"],["1039345796","125250059"]],"E1/E1-36/full":[["16920304973","5916877864"],["15166417678","12677345524"],["3977336052","8961668701"],["11856761435","8438529064"],["2536434662","14513611241"],["8581959182","14960183917"],["2745748465","14887333210"],["13542013543","4910087248"],["13785800089","15243311120"],["12005677552","2522879670"],["10674928232","664066672"],["15660311786","2049756184"]],"E1/E1-40/full":[["252892448890","127108034109"],["151371578835","140235740852"],["215880966280","52393049889"],["228376213548","123448285695"],["60734716597","77441204519"],["179462042392","130598735814"],["267450547926","215131360038"],["201215365450","189629446097"],["236578961461","209655610429"],["39851386808","252284133665"],["70097450118","163408087472"],["159550612714","229470400816"]],"E2/X/full":[["123875","152634"],["160919","496569"],["497493","23622"],["402358","392740"],["386654","285423"],["386518","478388"],["387687","100177"],["52711","305518"],["268096","94663"],["281044","80510"],["24043","346918"],["344398","349818"],["310811","138165"],["448297","119640"],["288800","471572"],["59867","185409"],["270114","258344"],["441794","158167"],["480227","203602"],["481491","471348"],["69669","491887"],["233223","180420"],["239174","398784"],["178356","343046"],["64435","86105"],["516636","319403"],["390452","26426"],["222260","470702"],["311090","449791"],["494921","43891"]],"E2/X-fraco/full":[["19","20"],["31","28"],["29","19"],["2","24"],["23","23"],["9","3"],["22","30"],["21","23"],["9","16"],["31","19"],["23","19"],["31","16"],["7","16"],["9","27"],["3","7"],["27","25"],["3","4"],["19","17"],["31","4"],["7","21"],["8","28"],["15","15"],["3","10"],["19","26"],["24","11"],["3","3"],["29","7"],["31","19"],["13","21"],["3","11"]],"E3/X/full":[["132513","23753"],["384940","120247"],["267823","215163"],["296515","241510"],["521569","218156"],["52768","186513"],["321574","310086"],["471336","488289"],["519971","274824"],["336474","410501"],["391767","470535"],["3133","414608"],["244980","486494"],["220606","234390"],["139316","180038"],["81232","185622"],["122057","6934"],["200358","243131"],["362375","317140"],["405259","300004"],["390974","134632"],["176659","86384"],["218741","318335"],["410532","145111"],["353511","214169"],["424272","105305"],["155838","493685"],["218187","134733"],["417589","190332"],["20597","368725"]],"E3/X/restricted":[["78","238806"],["33","44489"],["92","131772"],["188","315650"],["86","89786"],["108","234711"],["203","10917"],["86","480114"],["236","144721"],["232","18533"],["10","435738"],["10","240949"],["84","493627"],["207","215117"],["182","72272"],["196","454524"],["177","55425"],["247","200036"],["129","490184"],["102","319715"],["115","397822"],["65","194425"],["74","83484"],["73","423664"],["197","408449"],["26","125946"],["2","372767"],["39","323123"],["68","89972"],["251","307954"]],"E4/X/full":[["221534","116197"],["353112","394441"],["228683","239111"],["299551","347972"],["254557","248686"],["280843","43672"],["399533","169556"],["374082","282289"],["285913","145198"],["76614","176725"],["440794","501433"],["127537","115858"],["182942","511956"],["346040","78105"],["4773","207594"],["188157","367636"],["276125","102814"],["195870","116328"],["510552","310179"],["511570","340029"],["352838","28019"],["41858","4517"],["327313","433630"],["186731","436124"],["35623","387677"],["41068","256112"],["336900","334892"],["253187","437828"],["481365","10483"],["428289","320353"]]}};
+const module3 = (() => {
+// RFC 7919, apêndice A.1. A separação em palavras permite conferir o literal.
+const words = `
+FFFFFFFF FFFFFFFF ADF85458 A2BB4A9A AFDC5620 273D3CF1
+D8B9C583 CE2D3695 A9E13641 146433FB CC939DCE 249B3EF9
+7D2FE363 630C75D8 F681B202 AEC4617A D3DF1ED5 D5FD6561
+2433F51F 5F066ED0 85636555 3DED1AF3 B557135E 7F57C935
+984F0C70 E0E68B77 E2A689DA F3EFE872 1DF158A1 36ADE735
+30ACCA4F 483A797A BC0AB182 B324FB61 D108A94B B2C8E3FB
+B96ADAB7 60D7F468 1D4F42A3 DE394DF4 AE56EDE7 6372BB19
+0B07A7C8 EE0A6D70 9E02FCE1 CDF7E2EC C03404CD 28342F61
+9172FE9C E98583FF 8E4F1232 EEF28183 C3FE3B1B 4C6FAD73
+3BB5FCBC 2EC22005 C58EF183 7D1683B2 C6F34A26 C1B2EFFA
+886B4238 61285C97 FFFFFFFF FFFFFFFF`
+const r = BigInt('0x' + words.replace(/\s/g, ''))
+const group = (id, p, g, n) => Object.freeze({id, p, g, n})
+const E1 = Object.freeze([
+  2063n, 32843n, 524387n, 8389163n, 134217827n, 2147483783n,
+  34359739319n, 549755815199n
+].map(p => group('E1-' + p.toString(2).length, p, 4n, (p - 1n) / 2n)))
+const groups = [
+  group('D1', 23n, 5n, 22n), group('D2a', 13n, 2n, 12n),
+  group('D2b', 13n, 3n, 3n), group('X', 16779809n, 6516363n, 524369n),
+  group('X-fraco', 16779809n, 3101944n, 32n), group('R', r, 2n, (r - 1n) / 2n),
+  ...E1
+]
+const presets = Object.freeze(Object.fromEntries(groups.map(x => [x.id, x])))
+
+return {E1,presets};
+})();
+const module4 = (() => {
+const { presets } = module3;
+
+const bound = 1n << 40n
+const validated = new WeakSet()
+const presetCache = new Map()
+
+function requireValue(condition, message) {
+  if (!condition) throw new RangeError(message)
+}
+
+function parseCustom(text) {
+  requireValue(typeof text === 'string' && text.length <= 13 && /^(0|[1-9][0-9]*)$/.test(text), 'Decimal inválido')
+  const value = BigInt(text)
+  requireValue(value < bound, 'Limite de 40 bits')
+  return value
+}
+
+function mod(x, p) {
+  requireValue(typeof x === 'bigint' && typeof p === 'bigint' && p > 0n, 'Módulo inválido')
+  const r = x % p
+  return r < 0n ? r + p : r
+}
+
+function invMod(x, p) {
+  let a = mod(x, p), b = p
+  let u = 1n, v = 0n
+  while (b) {
+    const q = a / b
+    const remainder = a % b
+    const coefficient = u - q * v
+    a = b
+    b = remainder
+    u = v
+    v = coefficient
+  }
+  requireValue(p > 1n && a === 1n, 'Inverso inexistente')
+  return mod(u, p)
+}
+
+/** Sem opções retorna BigInt. Com opções retorna valor, contagens e traço. */
+function powMod(base, exponent, p, options) {
+  requireValue(typeof exponent === 'bigint' && exponent >= 0n, 'Expoente inválido')
+  const reduced = mod(base, p)
+  const bits = exponent.toString(2)
+  const limit = options?.traceLimit ?? 0
+  requireValue(Number.isInteger(limit) && limit >= 0 && limit <= 200, 'Limite de traço inválido')
+  const trace = []
+  let value = exponent ? reduced : 1n % p
+  let mul = 0n, square = 0n
+  for (let bit = 1; bit < bits.length; bit++) {
+    value = value * value % p
+    if (options) {
+      square++
+      mul++
+      if (trace.length < limit) trace.push({bit, operation: 'square', value})
+    }
+    if (bits[bit] === '1') {
+      value = value * reduced % p
+      if (options) {
+        mul++
+        if (trace.length < limit) trace.push({bit, operation: 'multiply', value})
+      }
+    }
+  }
+  return options ? {value, mul, square, trace, traceTruncated: limit > 0 && mul > BigInt(limit)} : value
+}
+
+function ceilSqrt(n) {
+  requireValue(typeof n === 'bigint' && n >= 0n, 'Radicando inválido')
+  if (n < 2n) return n
+  let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2))
+  for (;;) {
+    const next = (x + n / x) / 2n
+    if (next >= x) return x * x === n ? x : x + 1n
+    x = next
+  }
+}
+
+function small(x) {
+  requireValue(typeof x === 'bigint' && x >= 0n && x < bound, 'Inteiro fora da faixa de 40 bits')
+}
+
+function isPrime(x) {
+  small(x)
+  if (x < 2n || x % 2n === 0n) return x === 2n
+  for (let d = 3n; d * d <= x; d += 2n) if (x % d === 0n) return false
+  return true
+}
+
+/** Lista de fatores primos, com multiplicidades, em ordem crescente. */
+function factorSmall(x) {
+  small(x)
+  requireValue(x > 0n, 'Fatoração de zero')
+  const factors = []
+  for (let d = 2n; d * d <= x; d = d === 2n ? 3n : d + 2n) {
+    while (x % d === 0n) {
+      factors.push(d)
+      x /= d
+    }
+  }
+  if (x > 1n) factors.push(x)
+  return factors
+}
+
+function validateGroup(input) {
+  if (validated.has(input)) return input
+  const {p, g, n: declared} = input
+  const preset = Object.values(presets).find(v => v.p === p && v.g === g)
+  if (preset && presetCache.has(preset)) {
+    requireValue(declared === undefined || declared === preset.n, 'Ordem incorreta')
+    return presetCache.get(preset)
+  }
+  let n, factors
+  if (p === presets.R.p) {
+    n = presets.R.n
+    requireValue(g === 2n && powMod(g, n, p) === 1n, 'Preset R inválido')
+    factors = [n] // q primo estabelecido pela RFC.
+  } else {
+    requireValue(isPrime(p) && p >= 3n && typeof g === 'bigint' && g >= 2n && g < p, 'Grupo inválido')
+    n = p - 1n
+    factors = []
+    for (const r of factorSmall(n)) {
+      if (powMod(g, n / r, p) === 1n) n /= r
+      else factors.push(r)
+    }
+  }
+  requireValue((declared === undefined || declared === n) && (!preset || preset.n === n), 'Ordem incorreta')
+  const result = Object.freeze({id: preset?.id ?? 'custom', p, g, n, factors: Object.freeze(factors)})
+  validated.add(result)
+  if (preset) presetCache.set(preset, result)
+  return result
+}
+
+function validatePublic(y, input, {allowIdentity = false} = {}) {
+  const {p, n} = validateGroup(input)
+  requireValue(typeof y === 'bigint' && y >= (allowIdentity ? 1n : 2n) && y < p && powMod(y, n, p) === 1n, 'Valor público inválido')
+  return y
+}
+
+function exponentRange(n, {min = 1n, max = n - 1n} = {}) {
+  requireValue(typeof n === 'bigint' && typeof min === 'bigint' && typeof max === 'bigint' && min >= 1n && min <= max && max < n, 'Domínio do expoente inválido')
+  return Object.freeze({min, max})
+}
+
+/** rng preenche o Uint8Array fornecido. Descartar candidatos excedentes evita viés. */
+function sampleExponent(n, policy, rng = bytes => crypto.getRandomValues(bytes)) {
+  const {min, max} = exponentRange(n, policy)
+  const span = max - min
+  if (span === 0n) return min
+  const bits = span.toString(2).length
+  const bytes = new Uint8Array(Math.ceil(bits / 8))
+  for (;;) {
+    rng(bytes)
+    bytes[0] &= 255 >>> (8 * bytes.length - bits)
+    let candidate = 0n
+    for (const byte of bytes) candidate = candidate * 256n + BigInt(byte)
+    if (candidate <= span) return min + candidate
+  }
+}
+
+/** Prefixo das potências distintas de g. O retorno a 1 fecha o ciclo. */
+function subgroupCycle(input, limit = 100) {
+  const {p,g,n} = validateGroup(input)
+  requireValue(Number.isInteger(limit) && limit >= 1 && limit <= 100, 'Limite de elementos inválido')
+  const elements = []
+  let value = 1n
+  do {
+    elements.push(value)
+    value = value * g % p
+  } while (value !== 1n && elements.length < limit)
+  return {elements, next:value, complete:value === 1n, order:n}
+}
+
+return {requireValue,parseCustom,mod,invMod,powMod,ceilSqrt,isPrime,factorSmall,validateGroup,validatePublic,exponentRange,sampleExponent,subgroupCycle};
+})();
+const module6 = (() => {
+const {requireValue} = module4;
+
+const directions = Object.freeze(['A>B', 'B>A'])
+const encoder = new TextEncoder()
+const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true})
+const counterLimit = 1n << 96n
+const allocations = new WeakMap()
+const channels = new WeakMap()
+const senders = new WeakMap()
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+
+/** Apenas identidades novas recebem um alocador de nonces. */
+function newSessionIdentity(api = crypto) {
+  const identity = Object.freeze({id:hex(api.getRandomValues(new Uint8Array(16))),
+    saltHex:hex(api.getRandomValues(new Uint8Array(32)))})
+  allocations.set(identity, {'A>B':0n, 'B>A':0n})
+  return identity
+}
+
+function bindTranscript(identity, {p,g,n,A,B,version=1}) {
+  const allocation = allocations.get(identity)
+  requireValue(allocation, 'Identidade de sessão desconhecida')
+  requireValue(version === 1 || version === 2, 'Versão de protocolo inválida')
+  const record = Object.freeze({...identity, p,g,n,A,B,version})
+  channels.set(record,allocation)
+  return record
+}
+
+function bytesOf(hexString) {
+  return Uint8Array.from(hexString.match(/../g) ?? [], s => parseInt(s, 16))
+}
+
+function fixedBytes(value, size) {
+  requireValue(typeof value === 'bigint' && value >= 0n && value < (1n << BigInt(size * 8)), 'Inteiro fora da largura')
+  return bytesOf(value.toString(16).padStart(size * 2, '0'))
+}
+
+function encodeSecret(s, p) {
+  requireValue(typeof p === 'bigint' && s >= 1n && s < p, 'Segredo fora do corpo')
+  return fixedBytes(s, Math.ceil(p.toString(2).length / 8))
+}
+
+function makeTranscript({id, p, g, n, A, B, saltHex, version=1}) {
+  requireValue(typeof id === 'string' && /^[a-f0-9]{32}$/.test(id) &&
+    typeof saltHex === 'string' && /^[a-f0-9]{64}$/.test(saltHex), 'ID ou salt inválido')
+  const numbers = [p, g, n, A, B].map(value => {
+    requireValue(typeof value === 'bigint' && value > 0n, 'Transcrição inválida')
+    return value.toString()
+  })
+  return JSON.stringify(['DHM-LAB/v'+version, id, ...numbers, saltHex])
+}
+
+async function importHkdf(ikm, usage, api = crypto) {
+  return api.subtle.importKey('raw', ikm, 'HKDF', false, [usage])
+}
+
+function hkdfParams(salt, info) {
+  return {name:'HKDF', hash:'SHA-256', salt, info}
+}
+
+/** Cada chamada pertence a um único participante. As chaves ficam no controlador. */
+async function deriveDirectionalKeys(secret, record, role, api = crypto) {
+  requireValue(role === 'A' || role === 'B', 'Papel inválido')
+  const transcript = makeTranscript(record)
+  const material = await importHkdf(encodeSecret(secret, record.p), 'deriveKey', api)
+  const version = record.version ?? 1
+  const context = version === 2
+    ? hex(new Uint8Array(await api.subtle.digest('SHA-256',encoder.encode(transcript))))
+    : transcript
+  const entries = await Promise.all(directions.map(async direction => {
+    const info = encoder.encode(JSON.stringify(['DHM-LAB/key/v'+version, context, direction]))
+    const usage = direction[0] === role ? 'encrypt' : 'decrypt'
+    const key = await api.subtle.deriveKey(hkdfParams(bytesOf(record.saltHex), info), material,
+      {name:'AES-GCM', length:128}, false, [usage])
+    if (usage === 'encrypt' && channels.has(record)) {
+      senders.set(key, {record, direction, allocation:channels.get(record)})
+    }
+    return [direction, key]
+  }))
+  return Object.freeze(Object.fromEntries(entries))
+}
+
+function gcm(record, direction, seqDec, iv) {
+  const aad = ['DHM-LAB/msg/v'+(record.version ?? 1), makeTranscript(record), direction, seqDec]
+  return {name:'AES-GCM', iv, additionalData:encoder.encode(JSON.stringify(aad)), tagLength:128}
+}
+
+function nonceBytes(seq) {
+  return fixedBytes(seq, 12)
+}
+
+/** Reserva síncrona por identidade de sessão e direção, inclusive após nova derivação. Uma rejeição de encrypt consome o contador. */
+async function encryptPacket(record, keys, direction, text, api = crypto) {
+  requireValue(directions.includes(direction) && typeof text === 'string' && text.length <= 4096, 'Direção ou mensagem inválida')
+  const bytes = encoder.encode(text)
+  requireValue(bytes.length <= 4096, 'Mensagem acima de 4 KiB')
+  const key = keys[direction]
+  const sender = senders.get(key)
+  requireValue(sender?.record === record && sender.direction === direction, 'Chave de envio incompatível')
+  const seq = sender.allocation[direction]
+  requireValue(seq < counterLimit, 'Contador esgotado')
+  const iv = nonceBytes(seq)
+  const seqDec = seq.toString()
+  sender.allocation[direction] = seq + 1n
+  const buffer = await api.subtle.encrypt(gcm(record, direction, seqDec, iv), key, bytes)
+  return Object.freeze({sessionId:record.id, direction, seqDec, nonceHex:hex(iv), ciphertextTagHex:hex(new Uint8Array(buffer))})
+}
+
+function validatePacket(record, packet) {
+  const {sessionId, direction, seqDec, nonceHex, ciphertextTagHex} = packet
+  const keys = ['sessionId','direction','seqDec','nonceHex','ciphertextTagHex']
+  requireValue(Object.keys(packet).length === keys.length && keys.every(k => Object.hasOwn(packet,k)) &&
+    sessionId === record.id && directions.includes(direction), 'Pacote incompatível')
+  requireValue(typeof seqDec === 'string' && seqDec.length <= 29 && /^(0|[1-9][0-9]*)$/.test(seqDec), 'Sequência inválida')
+  requireValue(nonceHex === hex(nonceBytes(BigInt(seqDec))), 'Nonce incoerente')
+  requireValue(typeof ciphertextTagHex === 'string' && ciphertextTagHex.length >= 32 &&
+    ciphertextTagHex.length <= 8224 && ciphertextTagHex.length % 2 === 0 && /^[a-f0-9]+$/.test(ciphertextTagHex), 'Cifra ou tag inválida')
+  return {sessionId, direction, seqDec, nonceHex, ciphertextTagHex}
+}
+
+async function decryptPacket(record, keys, packet, api = crypto) {
+  const {direction, seqDec, nonceHex, ciphertextTagHex} = validatePacket(record, packet)
+  const result = await api.subtle.decrypt(gcm(record, direction, seqDec, bytesOf(nonceHex)), keys[direction], bytesOf(ciphertextTagHex))
+  return decoder.decode(result)
+}
+
+return {directions,hex,newSessionIdentity,bindTranscript,encodeSecret,makeTranscript,importHkdf,hkdfParams,deriveDirectionalKeys,nonceBytes,encryptPacket,validatePacket,decryptPacket};
+})();
+const module5 = (() => {
+const {validateGroup, validatePublic, powMod, sampleExponent, requireValue, exponentRange} = module4;
+const {presets} = module3;
+const {deriveDirectionalKeys, directions, encryptPacket, decryptPacket, validatePacket, newSessionIdentity, bindTranscript} = module6;
+
+/** Seleção explícita pelo observador. ID, salt e chaves continuam novos. */
+const demoExponents = Object.freeze({
+  D1:Object.freeze({a:6n, b:15n}),
+  X:Object.freeze({a:314159n, b:271828n}),
+  'X-fraco':Object.freeze({a:7n, b:11n})
+})
+
+function participant(group, policy, exponent, rng) {
+  const x = exponent === undefined ? sampleExponent(group.n, policy, rng) : exponent
+  requireValue(typeof x === 'bigint' && x >= policy.min && x <= policy.max, 'Expoente fora da política')
+  return {exponent:x, publicValue:powMod(group.g, x, group.p), messages:[]}
+}
+
+function exchange(input, {a, b, policyA, policyB, rng} = {}) {
+  const group = validateGroup(input)
+  const policy = Object.freeze({initiator:exponentRange(group.n, policyA), responder:exponentRange(group.n, policyB)})
+  const alice = participant(group, policy.initiator, a, rng)
+  const bob = participant(group, policy.responder, b, rng)
+  const A = validatePublic(alice.publicValue, group)
+  const B = validatePublic(bob.publicValue, group)
+  alice.secret = powMod(B, alice.exponent, group.p)
+  bob.secret = powMod(A, bob.exponent, group.p)
+  requireValue(alice.secret === bob.secret, 'Segredos divergentes')
+  return {alice, bob, group, policy, A, B, degenerate:alice.secret === 1n}
+}
+
+const sessions = new WeakMap()
+
+function state(session) {
+  const data = sessions.get(session)
+  requireValue(data, 'Sessão desconhecida')
+  return data
+}
+
+function ready(data) {
+  requireValue(data.status === 'ready', 'Sessão indisponível')
+}
+
+/** A interface recebe um identificador opaco. A criação pode ser acompanhada em etapas. */
+function configureSession(input = presets.X, {api = crypto, a, b, policyA, policyB, rng} = {}) {
+  const group = validateGroup(input)
+  const identity = newSessionIdentity(api)
+  const {id} = identity
+  const handle = Object.freeze({id, get status() { return state(this).status }})
+  sessions.set(handle, {api, group, status:'configured', options:{a,b,policyA:exponentRange(group.n,policyA),
+    policyB:exponentRange(group.n,policyB),rng:rng ?? (bytes => api.getRandomValues(bytes))},
+    identity, reserved:0, packets:[], received:new Set()})
+  return handle
+}
+
+async function establish(session) {
+  const data = state(session)
+  requireValue(data.status === 'configured', 'Troca já iniciada')
+  try {
+    const {group, api, identity} = data
+    const {A, B, policy, alice, bob} = exchange(group, data.options)
+    data.options = null
+    data.record = bindTranscript(identity,{...group,A,B,version:2})
+    data.policy = policy
+    data.status = 'exchanged'
+    const [ak, bk] = await Promise.all([
+      deriveDirectionalKeys(alice.secret, data.record, 'A', api),
+      deriveDirectionalKeys(bob.secret, data.record, 'B', api)
+    ])
+    requireValue(data.status === 'exchanged', 'Sessão encerrada durante a troca')
+    data.alice = {...alice, keys:ak}
+    data.bob = {...bob, keys:bk}
+    data.status = 'ready'
+    return session
+  } catch (error) {
+    if (data.status !== 'closed') data.status = 'error'
+    throw error
+  }
+}
+
+async function createSession(group, options) {
+  return establish(configureSession(group, options))
+}
+
+function publicSnapshot(session) {
+  const {record, group, policy, packets, status} = state(session)
+  requireValue(record, 'Transcrição indisponível')
+  const {id, p, g, n, A, B, saltHex} = record
+  return structuredClone({version:record.version, id, groupId:group.id, p, g, n, A, B, saltHex, policy,
+    status, packets:packets.map(packet => validatePacket(record, packet))})
+}
+
+function exportPublicSession(session) {
+  return JSON.stringify(publicSnapshot(session), (_, v) => typeof v === 'bigint' ? v.toString() : v)
+}
+
+function observe(session, role) {
+  const data = state(session)
+  ready(data)
+  requireValue(role === 'A' || role === 'B', 'Papel inválido')
+  const actor = role === 'A' ? data.alice : data.bob
+  return structuredClone({exponent:actor.exponent, secret:actor.secret, degenerate:actor.secret === 1n,
+    messages:actor.messages, keys:directions.map(direction => ({
+      direction, id:session.id + '/' + direction, derived:!!actor.keys[direction]}))})
+}
+
+function reserve(data) {
+  ready(data)
+  requireValue(data.reserved < 20, 'Limite de 20 mensagens')
+  data.reserved++
+}
+
+// A reserva também bloqueia duas entregas concorrentes da mesma sequência.
+async function deliver(data, packet) {
+  const copy = validatePacket(data.record, packet)
+  const token = copy.direction + '/' + copy.seqDec
+  requireValue(!data.received.has(token), 'Sequência duplicada')
+  data.received.add(token)
+  try {
+    const recipient = copy.direction === 'A>B' ? data.bob : data.alice
+    const text = await decryptPacket(data.record, recipient.keys, copy, data.api)
+    ready(data)
+    recipient.messages.push({direction:copy.direction, seqDec:copy.seqDec, text})
+    data.packets.push(copy)
+    return text
+  } catch (error) {
+    data.received.delete(token)
+    throw error
+  }
+}
+
+async function receiveMessage(session, packet) {
+  const data = state(session)
+  reserve(data)
+  try { return await deliver(data, packet) }
+  catch (error) { data.reserved--; throw error }
+}
+
+async function sendMessage(session, direction, text) {
+  const data = state(session)
+  reserve(data)
+  try {
+    const sender = direction === 'A>B' ? data.alice : data.bob
+    const packet = await encryptPacket(data.record, sender.keys, direction, text, data.api)
+    ready(data)
+    const received = await deliver(data, packet)
+    sender.messages.push({direction, seqDec:packet.seqDec, text})
+    return {packet, received}
+  } catch (error) { data.reserved--; throw error }
+}
+
+function closeSession(session) {
+  const data = state(session)
+  data.status = 'closed'
+  data.options = data.alice = data.bob = null
+}
+
+return {demoExponents,exchange,configureSession,establish,createSession,publicSnapshot,exportPublicSession,observe,receiveMessage,sendMessage,closeSession};
+})();
+const module8 = (() => {
+const counts = Object.freeze(['mul','square','inverse','compare','lookup','insert','peakEntries'])
+
+function metrics(timingScope) {
+  return {mul:0n, square:0n, inverse:0n, compare:0n, lookup:0n, insert:0n, peakEntries:0n,
+    elapsedMs:0, batchSize:1, timingScope, traceTruncated:false}
+}
+
+function sumMetrics(phases, scope) {
+  const total = metrics(scope)
+  total.batchSize = phases[0].batchSize
+  for (const phase of phases) {
+    for (const key of counts) {
+      if (key === 'peakEntries') {
+        if (phase[key] > total[key]) total[key] = phase[key]
+      } else total[key] += phase[key]
+    }
+    total.elapsedMs += phase.elapsedMs
+    total.traceTruncated ||= phase.traceTruncated
+  }
+  return total
+}
+
+return {counts,metrics,sumMetrics};
+})();
+const module7 = (() => {
+// Algoritmos de grupo sobre resíduos. Nenhuma dependência do protocolo de mensagens.
+const {validateGroup, validatePublic, invMod, powMod, ceilSqrt, requireValue} = module4;
+const {metrics} = module8;
+
+const limits = Object.freeze({search:1_000_000n, entries:150_000n, trace:200, taskMs:10_000, batchMs:120_000})
+const tables = new WeakMap()
+const absent = (status, reason) => ({status, reason, metrics:null, trace:[]})
+
+function groupForDlp(input) {
+  requireValue(Object.keys(input).every(k => ['p','g','n','id','factors'].includes(k)), 'Esperado apenas o grupo matemático')
+  return validateGroup(input)
+}
+
+function task(scope, options, start) {
+  const limit = options.traceLimit ?? 0
+  const timeout = options.timeoutMs ?? limits.taskMs
+  requireValue(Number.isSafeInteger(limit) && limit >= 0 && limit <= limits.trace, 'Limite de traço inválido')
+  requireValue(Number.isFinite(timeout) && timeout >= 0 && timeout <= limits.taskMs, 'Prazo inválido')
+  const m = metrics(scope)
+  const trace = []
+  const invocationStart = performance.now()
+  function finish(status, reason = null) {
+    m.elapsedMs = performance.now() - invocationStart
+    return {status, reason, metrics:m, trace}
+  }
+  return {m, finish, limit, step(data) {
+    if (trace.length < limit) trace.push(data)
+    else m.traceTruncated = true
+  }, stop() {
+    if (options.shouldCancel?.()) return finish('cancelled', 'Interrupção solicitada')
+    if (performance.now() - start >= timeout) return finish('limit', 'Tempo máximo atingido')
+  }}
+}
+
+// Agrupa chamadas depois da validação. A verificação do representante ocorre
+// após o cronômetro. Métricas de um lote completo são por chamada.
+function measure(scope, options, kernel) {
+  const batchSize = options.batchSize ?? 1
+  requireValue(Number.isSafeInteger(batchSize) && batchSize >= 1 && batchSize <= 100,'Lote temporal inválido')
+  const start = performance.now()
+  let result
+  for (let i=0; i<batchSize; i++) {
+    result = undefined
+    result = kernel(task(scope,options,start))
+    if (!['solved','completed'].includes(result.status)) return result
+  }
+  result.metrics.elapsedMs = (performance.now() - start) / batchSize
+  result.metrics.batchSize = batchSize
+  return result
+}
+
+function verify(result, group, y, x) {
+  if (result.status !== 'solved') return result
+  const valid = x >= 0n && x < group.n && powMod(group.g,x,group.p) === y
+  if (!valid) return {status:'error', reason:'Verificação independente falhou', metrics:result.metrics,
+    trace:result.trace, recoveredValid:false}
+  return {...result, x, recoveredValid:true}
+}
+
+function budget(value, max) {
+  requireValue(typeof value === 'bigint' && value >= 0n && value <= max, 'Orçamento fora da faixa')
+  return value
+}
+
+/** Busca padrão inclui zero. maxExponent explicita uma política pública 1..L. */
+function exhaustive(input, y, options = {}) {
+  try {
+    const group = groupForDlp(input)
+    if (group.id === 'R') return absent('not_run','R reservado à referência teórica')
+    validatePublic(y,group,{allowIdentity:true})
+    const maxMul = budget(options.maxMul ?? limits.search, limits.search)
+    const restricted = options.maxExponent !== undefined
+    const last = restricted ? options.maxExponent : group.n - 1n
+    requireValue(typeof last === 'bigint' && last >= 1n && last < group.n, 'Política inválida')
+    if (last > maxMul && options.maxMul === undefined) return absent('limit','Pior caso excede orçamento')
+    const result = measure('exhaustive',options,run => {
+      let value = 1n
+      for (let x = 0n; x <= last; x++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        if (!restricted || x > 0n) {
+          run.m.compare++
+          const hit = value === y
+          if (run.limit) run.step({x,value,hit})
+          if (hit) return {...run.finish('solved'),x}
+        }
+        if (x < last) {
+          if (run.m.mul >= maxMul) return run.finish('limit','Orçamento de multiplicações')
+          value = value * group.g % group.p
+          run.m.mul++
+        }
+      }
+      return run.finish('invalid','Sem representante no domínio da política')
+    })
+    return verify(result,group,y,result.x)
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+function tableId(group, m) {
+  return ['BSGS/v1',group.p,group.g,group.n,m].join('/')
+}
+
+/** O handle imutável identifica uma Map privada, descartável por GC. */
+function prepareBsgs(input, options = {}) {
+  try {
+    const group = groupForDlp(input)
+    if (group.id === 'R') return absent('not_run','R reservado à referência teórica')
+    const m = ceilSqrt(group.n)
+    if (m > budget(options.maxEntries ?? limits.entries, limits.entries)) return absent('limit','Limite de entradas')
+    const id = tableId(group,m)
+    const result = measure('prepare',options,run => {
+      const table = new Map()
+      let value = 1n
+      for (let j=0n; j<m; j++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        table.set(value,j)
+        run.m.insert++
+        run.m.peakEntries++
+        if (run.limit) run.step({j,value})
+        value = value * group.g % group.p
+        run.m.mul++
+      }
+      const factor = invMod(value,group.p)
+      run.m.inverse++
+      return {...run.finish('completed'), table, factor}
+    })
+    if (result.status !== 'completed') return result
+    const {table,factor,...phase} = result
+    const prepared = Object.freeze({id,m,factor,group})
+    tables.set(prepared,table)
+    return {...phase,prepared}
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+function solveBsgs(prepared, y, options = {}) {
+  try {
+    const table = tables.get(prepared)
+    requireValue(table, 'Tabela incompleta ou desconhecida')
+    const {group,m,factor,id} = prepared
+    if (options.group) requireValue(id === tableId(groupForDlp(options.group),m), 'Tabela incompatível')
+    validatePublic(y,group,{allowIdentity:true})
+    const rows = (group.n + m - 1n) / m
+    const result = measure('query',options,run => {
+      run.m.peakEntries = m
+      let value = y
+      for (let i=0n; i<rows; i++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        const j = table.get(value)
+        run.m.lookup++
+        if (run.limit) run.step({i,value,j:j ?? null})
+        if (j !== undefined) return {...run.finish('solved'),x:i*m+j}
+        if (i+1n < rows) {
+          value = value * factor % group.p
+          run.m.mul++
+        }
+      }
+      return run.finish('error','Tabela esgotada sem solução')
+    })
+    return verify(result,group,y,result.x)
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+/** Cache da demonstração. Cada lote científico constrói suas próprias tabelas. */
+function createBsgsCache() {
+  let current
+  return Object.freeze({
+    prepare(input, options = {}) {
+      let group, maxEntries
+      try {
+        group = groupForDlp(input)
+        maxEntries = budget(options.maxEntries ?? limits.entries,limits.entries)
+      } catch (error) { return absent('invalid',error.message) }
+      const m = ceilSqrt(group.n)
+      if (current?.id === tableId(group,m) && m <= maxEntries) {
+        return {...absent('not_run','Tabela compatível já preparada'),prepared:current,reused:true}
+      }
+      current = undefined
+      const result = prepareBsgs(group,options)
+      current = result.prepared
+      return {...result,reused:false}
+    },
+    clear() { current = undefined }
+  })
+}
+
+/** Mensagem de dados clonáveis. O Worker da Fase 5 poderá despachá-la. */
+function makeDlpJob(jobId, input, y, algorithm, {maxExponent} = {}) {
+  requireValue(Number.isSafeInteger(jobId) && jobId >= 1, 'ID de tarefa inválido')
+  requireValue(['exhaustive','bsgs'].includes(algorithm), 'Algoritmo inválido')
+  const {p,g,n} = groupForDlp(input)
+  validatePublic(y,{p,g,n},{allowIdentity:true})
+  const payload = {group:{p,g,n},target:y,algorithm}
+  if (maxExponent !== undefined) {
+    requireValue(algorithm === 'exhaustive' && typeof maxExponent === 'bigint' &&
+      maxExponent >= 1n && maxExponent < n, 'Política da tarefa inválida')
+    payload.maxExponent = maxExponent
+  }
+  return {version:1,jobId,type:'solveDlp',payload}
+}
+
+return {limits,exhaustive,prepareBsgs,solveBsgs,createBsgsCache,makeDlpJob};
+})();
+const module1 = (() => {
+const fixtureFile = module2;
+const {presets, E1} = module3;
+const {powMod, requireValue, validateGroup} = module4;
+const {createSession, publicSnapshot, sendMessage, closeSession} = module5;
+const {limits, exhaustive, prepareBsgs, solveBsgs} = module7;
+const {metrics, sumMetrics} = module8;
+
+const appVersion = '0.5.0'
+const fixtureVersion = 'scientific-v1'
+const series = structuredClone(fixtureFile.series)
+const noRun = reason => ({status:'not_run', reason, metrics:null})
+const allGroups = {E1:E1.map(g => g.id), E2:['X','X-fraco'], E3:['X'], E4:['X']}
+
+/** Cópia opt-in para o controlador experimental. Nunca repassar ao algoritmo DLP. */
+function fixtureCases(study, groupIds = allGroups[study], count = study === 'E1' ? 12 : 30) {
+  requireValue(Object.hasOwn(allGroups,study) && Array.isArray(groupIds) && groupIds.length > 0 &&
+    new Set(groupIds).size === groupIds.length && groupIds.every(id => allGroups[study].includes(id)), 'Seleção de grupos inválida')
+  integer(count,1,study === 'E1' ? 12 : 30)
+  const cases = []
+  for (const id of groupIds) for (const policy of study === 'E3' ? ['full','restricted'] : ['full']) {
+    const key = [study,id,policy].join('/')
+    const group = validateGroup(presets[id])
+    const max = policy === 'restricted' ? 255n : group.n - 1n
+    for (const [i, pair] of series[key].slice(0,count).entries()) {
+      const [a,b] = pair.map(BigInt)
+      requireValue(a >= 1n && a <= max && b >= 1n && b < group.n, 'Fixture fora do domínio')
+      cases.push({caseId:key + '/' + (i+1), group, policy, a,b})
+    }
+  }
+  requireValue(cases.length <= 100,'Limite de 100 sessões')
+  return cases
+}
+
+function integer(x,min,max) {
+  requireValue(Number.isSafeInteger(x) && x >= min && x <= max, 'Configuração numérica inválida')
+  return x
+}
+
+function eligibility(study, group, algorithm, allow36 = false) {
+  if (study !== 'E1') return null
+  const bits = group.p.toString(2).length
+  if (bits >= 40) return 'Matriz E1 de 40 bits, somente exponenciação'
+  if (algorithm === 'exhaustive' && bits > 20) return 'Busca fora da matriz E1'
+  if (algorithm === 'bsgs' && bits === 36 && !allow36) return 'BSGS de 36 bits aguarda calibração'
+  return null
+}
+
+function environment(details = {}) {
+  const node = globalThis.process
+  return {runtime:node?.versions?.node ? 'Node.js ' + node.versions.node : navigator.userAgent,
+    userAgent:globalThis.navigator?.userAgent ?? null, os:node?.platform ?? details.os ?? null,
+    cpu:details.cpu ?? null}
+}
+
+/** Cronometragem externa de um lote de exponenciações, com contagens por chamada. */
+function measuredPower(base, e, p, batchSize) {
+  let last
+  const start = performance.now()
+  for (let i=0; i<batchSize; i++) last = powMod(base,e,p,{})
+  const elapsed = performance.now() - start
+  const m = metrics('power')
+  m.mul = last.mul
+  m.square = last.square
+  m.batchSize = batchSize
+  m.elapsedMs = elapsed / batchSize
+  return {status:'completed', value:last.value, metrics:m}
+}
+
+async function makeCases(study, config, history, control, api) {
+  const cases = fixtureCases(study,config.groups,config.count)
+  for (const c of cases) {
+    const {group,a,b} = c
+    c.A = powMod(group.g,a,group.p)
+    c.B = powMod(group.g,b,group.p)
+    if (study === 'E4' && !control.reason()) {
+      let session
+      try {
+        session = await createSession(group,{a,b,api})
+        await sendMessage(session,'A>B','Amostra ' + c.caseId)
+        const record = publicSnapshot(session)
+        history.push(record)
+        c.A = record.A
+        c.B = record.B
+        c.sessionId = record.id
+      } catch (error) {
+        control.fail('Falha na criação da amostra ' + c.caseId + ' (' + error.message + ')')
+      } finally {
+        if (session) closeSession(session)
+      }
+    }
+    c.degenerate = powMod(c.B,a,group.p) === 1n
+  }
+  return cases
+}
+
+function createRow(c, algorithm, strategy, phase, repetition, result) {
+  const {p,g,n,id:groupId} = c.group
+  return {caseId:c.caseId, groupId, p,g,n, target:c.A, policy:c.policy, sessionId:c.sessionId ?? null,
+    degenerate:c.degenerate, algorithm,strategy,phase,repetition,status:result.status,metrics:result.metrics,
+    recoveredValid:result.recoveredValid ?? null,reason:result.reason ?? null}
+}
+
+function runCase(c, study, rep, config, control, emit) {
+  const {a,b,A,B,group} = c
+  const timing = {...control.options,batchSize:group.n <= 2048n ? config.batchSize : 1}
+  const record = (alg,phase,result) => emit(createRow(c,alg,'individual',phase,rep,result))
+  const power = (base, exponent) => measuredPower(base,exponent,group.p,config.batchSize)
+  if (study === 'E1') {
+    const halted = control.reason()
+    if (halted) {
+      record('dhm','one_power',noRun(halted))
+      record('dhm','four_powers',noRun(halted))
+    } else {
+      const one = power(group.g,a), two = power(group.g,b)
+      const sa = power(B,a), sb = power(A,b)
+      requireValue(sa.value === sb.value && one.value === A && two.value === B,'DHM divergente')
+      record('dhm','one_power',one)
+      record('dhm','four_powers',{status:'completed',metrics:sumMetrics([one,two,sa,sb].map(x => x.metrics),'four_powers')})
+    }
+  }
+  const order = study === 'E3' ? ['exhaustive'] : rep % 2 ? ['exhaustive','bsgs'] : ['bsgs','exhaustive']
+  for (const alg of order) {
+    const reason = control.reason() ?? eligibility(study,group,alg,config.allow36)
+    let answer
+    if (alg === 'exhaustive') {
+      const options = {...timing}
+      if (c.policy === 'restricted') options.maxExponent = 255n
+      answer = reason ? noRun(reason) : exhaustive(group,A,options)
+      record(alg,'search',answer)
+    } else {
+      const prep = reason ? noRun(reason) : prepareBsgs(group,timing)
+      record(alg,'prepare',prep)
+      answer = prep.prepared ? solveBsgs(prep.prepared,A,timing) : noRun(prep.reason)
+      record(alg,'query',answer)
+    }
+    if (study === 'E1') {
+      // Somente custo da potência adicional. O manifesto contém exclusivamente métricas.
+      const halted = control.reason()
+      const extra = answer.recoveredValid && !halted ? power(B,answer.x) : noRun(halted ?? answer.reason)
+      record(alg,'additional_power',extra)
+    }
+  }
+}
+
+function precomputation(cases, rep, control, emit) {
+  const strategies = rep % 2 ? ['independent','reused'] : ['reused','independent']
+  for (const strategy of strategies) {
+    let prep
+    for (const c of cases) {
+      const record = (phase,r) => emit(createRow(c,'bsgs',strategy,phase,rep,r))
+      const reason = control.reason()
+      if (strategy === 'independent' || !prep) {
+        prep = reason ? noRun(reason) : prepareBsgs(c.group,control.options)
+        record('prepare',prep)
+      }
+      const result = reason || !prep.prepared ? noRun(reason ?? prep.reason)
+        : solveBsgs(prep.prepared,c.A,{...control.options,group:c.group})
+      record('query',result)
+      if (strategy === 'independent') prep = undefined
+    }
+  }
+}
+
+/** count reduz somente o prefixo de cada estrato. Aquecimento descartado. */
+async function runExperiment(study, options = {}) {
+  requireValue(Object.hasOwn(allGroups,study),'Estudo desconhecido')
+  const config = {groups:[...(options.groups ?? allGroups[study])],count:options.count ?? (study === 'E1' ? 12 : 30),
+    repetitions:integer(options.repetitions ?? 3,1,3), warmup:integer(options.warmup ?? 1,1,3),
+    batchSize:integer(options.batchSize ?? 8,1,100),allow36:options.allow36 ?? false,
+    fixtures:fixtureVersion, sampling:'prefix-per-stratum', dispersion:'min-max', limits:{...limits}}
+  requireValue(typeof config.allow36 === 'boolean','Calibração inválida')
+  const batchMs = integer(options.batchMs ?? limits.batchMs,0,limits.batchMs)
+  config.limits.batchMs = batchMs
+  const history = []
+  const rows = []
+  const manifest = {schemaVersion:1,appVersion,runId:crypto.randomUUID(),experimentId:study,
+    createdAt:new Date().toISOString(), environment:environment(options.environment),config,runStatus:'completed',rows}
+  const deadline = performance.now() + batchMs
+  let stopped, failure
+  const reason = () => {
+    if (!stopped && options.shouldCancel?.()) stopped = 'cancelled'
+    if (!stopped && performance.now() >= deadline) stopped = 'limit'
+    if (stopped === 'error') return failure
+    if (stopped) return stopped === 'limit' ? 'Prazo do lote atingido' : 'Lote interrompido'
+    return null
+  }
+  const control = {reason, options:{shouldCancel:() => !!reason()},
+    fail(message) { stopped = 'error'; failure = message }}
+  const cases = await makeCases(study,config,history,control,options.api)
+  // Mesma matriz de fases, com métricas ausentes, para encerramento preemptivo.
+  if (options.onPlan) {
+    const pending = {reason:() => 'Aguardando execução', options:{}}
+    const plan = []
+    for (let rep=1; rep<=config.repetitions; rep++) {
+      const append = row => plan.push(row)
+      if (study === 'E4') precomputation(cases,rep,pending,append)
+      else for (const c of cases) runCase(c,study,rep,config,pending,append)
+    }
+    options.onPlan({...manifest,runStatus:'partial',rows:plan})
+  }
+  let incomplete = false
+  for (let rep = 1-config.warmup; rep <= config.repetitions; rep++) {
+    const emit = row => {
+      if (rep <= 0) return
+      if (!['completed','solved','not_run'].includes(row.status)) incomplete = true
+      rows.push(row)
+      options.onRow?.(rows.length-1,row)
+    }
+    if (study === 'E4') precomputation(cases,rep,control,emit)
+    else for (const c of cases) runCase(c,study,rep,config,control,emit)
+    if (rep > 0) options.onProgress?.({repetition:rep,rows:rows.length,status:stopped ?? 'running'})
+    await new Promise(resolve => setTimeout(resolve,0))
+  }
+  manifest.runStatus = stopped ?? (incomplete ? 'partial' : 'completed')
+  return {manifest,history}
+}
+
+function stats(values) {
+  const sorted = [...values].sort((a,b) => a-b)
+  const mid = Math.floor(sorted.length/2)
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2
+  return {median,min:sorted[0],max:sorted.at(-1)}
+}
+
+/** Primeiro resume repetições por instância, depois as medianas entre instâncias. */
+function summarize(rows) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (!['solved','completed'].includes(row.status)) continue
+    const key = [row.groupId,row.policy,row.algorithm,row.strategy,row.phase].join('/')
+    if (!groups.has(key)) groups.set(key,new Map())
+    const cases = groups.get(key)
+    if (!cases.has(row.caseId)) cases.set(row.caseId,[])
+    cases.get(row.caseId).push(row)
+  }
+  return [...groups].map(([series,cases]) => {
+    const instances = [...cases].map(([caseId, repeats]) => ({caseId, mul:repeats[0].metrics.mul,
+      repetitions:repeats.length, elapsedMs:stats(repeats.map(r => r.metrics.elapsedMs))}))
+    const mul = instances.map(i => BigInt(i.mul)).sort((a,b) => a < b ? -1 : a > b ? 1 : 0)
+    const mid = Math.floor(mul.length/2)
+    const median = mul.length % 2 ? {numerator:mul[mid], denominator:1n}
+      : {numerator:mul[mid-1]+mul[mid], denominator:2n}
+    return {series,instances, mul:{median,min:mul[0],max:mul.at(-1)},elapsedMs:stats(instances.map(i => i.elapsedMs.median))}
+  })
+}
+
+function amortization(rows, repetition, prefixes = [1,5,10,20,30]) {
+  const selected = rows.filter(r => r.strategy !== 'individual' && r.repetition === repetition)
+  const queries = strategy => selected.filter(r => r.strategy === strategy && r.phase === 'query')
+  const independent = queries('independent'), reused = queries('reused')
+  requireValue(independent.length === reused.length && independent.every((r,i) =>
+    r.caseId === reused[i].caseId && r.target === reused[i].target && r.sessionId === reused[i].sessionId),'Alvos divergentes')
+  return prefixes.filter(n => n <= reused.length).map(n => {
+    integer(n,1,100)
+    const ids = new Set(reused.slice(0,n).map(r => r.caseId))
+    const subset = selected.filter(r => ids.has(r.caseId))
+    if (subset.some(r => !['completed','solved'].includes(r.status))) return {n,status:'not_run',reason:'Prefixo incompleto'}
+    const preps = subset.filter(r => r.phase === 'prepare')
+    const common = preps.filter(r => r.strategy === 'reused')
+    requireValue(common.length === 1 && ids.size === n,'Preparação reutilizada ou prefixo inválido')
+    requireValue(reused.slice(0,n).every((r,i) => r.metrics.mul === independent[i].metrics.mul),'Custos individuais divergentes')
+    const P = BigInt(common[0].metrics.mul)
+    requireValue(preps.length === n+1 && preps.every(r => BigInt(r.metrics.mul) === P),'Custos de preparação divergentes')
+    const cost = strategy => subset.filter(r => r.strategy === strategy).reduce((s,r) => s + BigInt(r.metrics.mul),0n)
+    const cold = cost('independent'), shared = cost('reused')
+    const saved = cold-shared
+    requireValue(saved === BigInt(n-1)*P,'Identidade de amortização violada')
+    return {n,status:'completed',P,independent:cold,reused:shared,saved,mean:{numerator:shared,denominator:BigInt(n)}}
+  })
+}
+
+return {appVersion,fixtureVersion,fixtureCases,eligibility,runExperiment,summarize,amortization};
+})();
+const module0 = (() => {
+const {runExperiment} = module1;
+const {presets} = module3;
+const {createBsgsCache,solveBsgs} = module7;
+const {createSession,exchange,sendMessage,publicSnapshot,closeSession} = module5;
+
+const cache=createBsgsCache()
+self.onmessage=async({data})=>{
+  const {version,jobId,type,payload}=data
+  const notify=(type,payload)=>self.postMessage({version:1,jobId,type,payload})
+  try{
+    if(version!==1 || !Number.isSafeInteger(jobId))throw Error('Tarefa incompatível')
+    notify('started',null)
+    if(type==='runExperiment'){
+      const {study}=payload
+      const options={groups:study==='E1'?['E1-12','E1-16','E1-20']:undefined,
+        count:study==='E4'?5:2,repetitions:3,onPlan:p=>notify('plan',p),onRow:(index,row)=>notify('row',{index,row})}
+      const {manifest}=await runExperiment(study,options)
+      notify('completed',manifest)
+    }else if(type==='reference'){
+      let session
+      try{
+        session=await createSession(presets.R)
+        const {received}=await sendMessage(session,'A>B','Referência 🔐')
+        notify('completed',{id:session.id,version:publicSnapshot(session).version,received})
+      }catch(e){
+        const fixed=!globalThis.crypto?.getRandomValues
+        const math=exchange(presets.R,fixed?{a:6n,b:15n}:undefined)
+        notify('completed',{mathOnly:true,fixed,equal:math.alice.secret===math.bob.secret,reason:e.message})
+      }finally{if(session)closeSession(session)}
+    }else if(type==='table'){
+      const ready=cache.prepare(presets.D1)
+      const solved=solveBsgs(ready.prepared,17n)
+      if(!solved.recoveredValid)throw Error('Resultado matemático inválido')
+      notify('completed',{reused:ready.reused,prep:ready.metrics?.mul ?? null,query:solved.metrics.mul,x:solved.x})
+    }else throw Error('Exercício desconhecido')
+  }catch(e){notify('error',e.message)}
+}
+
+return {};
+})();
+})();</script>
+<script>(() => {
+"use strict";
+const module3 = (() => {
+// RFC 7919, apêndice A.1. A separação em palavras permite conferir o literal.
+const words = `
+FFFFFFFF FFFFFFFF ADF85458 A2BB4A9A AFDC5620 273D3CF1
+D8B9C583 CE2D3695 A9E13641 146433FB CC939DCE 249B3EF9
+7D2FE363 630C75D8 F681B202 AEC4617A D3DF1ED5 D5FD6561
+2433F51F 5F066ED0 85636555 3DED1AF3 B557135E 7F57C935
+984F0C70 E0E68B77 E2A689DA F3EFE872 1DF158A1 36ADE735
+30ACCA4F 483A797A BC0AB182 B324FB61 D108A94B B2C8E3FB
+B96ADAB7 60D7F468 1D4F42A3 DE394DF4 AE56EDE7 6372BB19
+0B07A7C8 EE0A6D70 9E02FCE1 CDF7E2EC C03404CD 28342F61
+9172FE9C E98583FF 8E4F1232 EEF28183 C3FE3B1B 4C6FAD73
+3BB5FCBC 2EC22005 C58EF183 7D1683B2 C6F34A26 C1B2EFFA
+886B4238 61285C97 FFFFFFFF FFFFFFFF`
+const r = BigInt('0x' + words.replace(/\s/g, ''))
+const group = (id, p, g, n) => Object.freeze({id, p, g, n})
+const E1 = Object.freeze([
+  2063n, 32843n, 524387n, 8389163n, 134217827n, 2147483783n,
+  34359739319n, 549755815199n
+].map(p => group('E1-' + p.toString(2).length, p, 4n, (p - 1n) / 2n)))
+const groups = [
+  group('D1', 23n, 5n, 22n), group('D2a', 13n, 2n, 12n),
+  group('D2b', 13n, 3n, 3n), group('X', 16779809n, 6516363n, 524369n),
+  group('X-fraco', 16779809n, 3101944n, 32n), group('R', r, 2n, (r - 1n) / 2n),
+  ...E1
+]
+const presets = Object.freeze(Object.fromEntries(groups.map(x => [x.id, x])))
+
+return {E1,presets};
+})();
+const module4 = (() => {
+const counts = Object.freeze(['mul','square','inverse','compare','lookup','insert','peakEntries'])
+
+function metrics(timingScope) {
+  return {mul:0n, square:0n, inverse:0n, compare:0n, lookup:0n, insert:0n, peakEntries:0n,
+    elapsedMs:0, batchSize:1, timingScope, traceTruncated:false}
+}
+
+function sumMetrics(phases, scope) {
+  const total = metrics(scope)
+  total.batchSize = phases[0].batchSize
+  for (const phase of phases) {
+    for (const key of counts) {
+      if (key === 'peakEntries') {
+        if (phase[key] > total[key]) total[key] = phase[key]
+      } else total[key] += phase[key]
+    }
+    total.elapsedMs += phase.elapsedMs
+    total.traceTruncated ||= phase.traceTruncated
+  }
+  return total
+}
+
+return {counts,metrics,sumMetrics};
+})();
+const module5 = (() => {
+const { presets } = module3;
+
+const bound = 1n << 40n
+const validated = new WeakSet()
+const presetCache = new Map()
+
+function requireValue(condition, message) {
+  if (!condition) throw new RangeError(message)
+}
+
+function parseCustom(text) {
+  requireValue(typeof text === 'string' && text.length <= 13 && /^(0|[1-9][0-9]*)$/.test(text), 'Decimal inválido')
+  const value = BigInt(text)
+  requireValue(value < bound, 'Limite de 40 bits')
+  return value
+}
+
+function mod(x, p) {
+  requireValue(typeof x === 'bigint' && typeof p === 'bigint' && p > 0n, 'Módulo inválido')
+  const r = x % p
+  return r < 0n ? r + p : r
+}
+
+function invMod(x, p) {
+  let a = mod(x, p), b = p
+  let u = 1n, v = 0n
+  while (b) {
+    const q = a / b
+    const remainder = a % b
+    const coefficient = u - q * v
+    a = b
+    b = remainder
+    u = v
+    v = coefficient
+  }
+  requireValue(p > 1n && a === 1n, 'Inverso inexistente')
+  return mod(u, p)
+}
+
+/** Sem opções retorna BigInt. Com opções retorna valor, contagens e traço. */
+function powMod(base, exponent, p, options) {
+  requireValue(typeof exponent === 'bigint' && exponent >= 0n, 'Expoente inválido')
+  const reduced = mod(base, p)
+  const bits = exponent.toString(2)
+  const limit = options?.traceLimit ?? 0
+  requireValue(Number.isInteger(limit) && limit >= 0 && limit <= 200, 'Limite de traço inválido')
+  const trace = []
+  let value = exponent ? reduced : 1n % p
+  let mul = 0n, square = 0n
+  for (let bit = 1; bit < bits.length; bit++) {
+    value = value * value % p
+    if (options) {
+      square++
+      mul++
+      if (trace.length < limit) trace.push({bit, operation: 'square', value})
+    }
+    if (bits[bit] === '1') {
+      value = value * reduced % p
+      if (options) {
+        mul++
+        if (trace.length < limit) trace.push({bit, operation: 'multiply', value})
+      }
+    }
+  }
+  return options ? {value, mul, square, trace, traceTruncated: limit > 0 && mul > BigInt(limit)} : value
+}
+
+function ceilSqrt(n) {
+  requireValue(typeof n === 'bigint' && n >= 0n, 'Radicando inválido')
+  if (n < 2n) return n
+  let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2))
+  for (;;) {
+    const next = (x + n / x) / 2n
+    if (next >= x) return x * x === n ? x : x + 1n
+    x = next
+  }
+}
+
+function small(x) {
+  requireValue(typeof x === 'bigint' && x >= 0n && x < bound, 'Inteiro fora da faixa de 40 bits')
+}
+
+function isPrime(x) {
+  small(x)
+  if (x < 2n || x % 2n === 0n) return x === 2n
+  for (let d = 3n; d * d <= x; d += 2n) if (x % d === 0n) return false
+  return true
+}
+
+/** Lista de fatores primos, com multiplicidades, em ordem crescente. */
+function factorSmall(x) {
+  small(x)
+  requireValue(x > 0n, 'Fatoração de zero')
+  const factors = []
+  for (let d = 2n; d * d <= x; d = d === 2n ? 3n : d + 2n) {
+    while (x % d === 0n) {
+      factors.push(d)
+      x /= d
+    }
+  }
+  if (x > 1n) factors.push(x)
+  return factors
+}
+
+function validateGroup(input) {
+  if (validated.has(input)) return input
+  const {p, g, n: declared} = input
+  const preset = Object.values(presets).find(v => v.p === p && v.g === g)
+  if (preset && presetCache.has(preset)) {
+    requireValue(declared === undefined || declared === preset.n, 'Ordem incorreta')
+    return presetCache.get(preset)
+  }
+  let n, factors
+  if (p === presets.R.p) {
+    n = presets.R.n
+    requireValue(g === 2n && powMod(g, n, p) === 1n, 'Preset R inválido')
+    factors = [n] // q primo estabelecido pela RFC.
+  } else {
+    requireValue(isPrime(p) && p >= 3n && typeof g === 'bigint' && g >= 2n && g < p, 'Grupo inválido')
+    n = p - 1n
+    factors = []
+    for (const r of factorSmall(n)) {
+      if (powMod(g, n / r, p) === 1n) n /= r
+      else factors.push(r)
+    }
+  }
+  requireValue((declared === undefined || declared === n) && (!preset || preset.n === n), 'Ordem incorreta')
+  const result = Object.freeze({id: preset?.id ?? 'custom', p, g, n, factors: Object.freeze(factors)})
+  validated.add(result)
+  if (preset) presetCache.set(preset, result)
+  return result
+}
+
+function validatePublic(y, input, {allowIdentity = false} = {}) {
+  const {p, n} = validateGroup(input)
+  requireValue(typeof y === 'bigint' && y >= (allowIdentity ? 1n : 2n) && y < p && powMod(y, n, p) === 1n, 'Valor público inválido')
+  return y
+}
+
+function exponentRange(n, {min = 1n, max = n - 1n} = {}) {
+  requireValue(typeof n === 'bigint' && typeof min === 'bigint' && typeof max === 'bigint' && min >= 1n && min <= max && max < n, 'Domínio do expoente inválido')
+  return Object.freeze({min, max})
+}
+
+/** rng preenche o Uint8Array fornecido. Descartar candidatos excedentes evita viés. */
+function sampleExponent(n, policy, rng = bytes => crypto.getRandomValues(bytes)) {
+  const {min, max} = exponentRange(n, policy)
+  const span = max - min
+  if (span === 0n) return min
+  const bits = span.toString(2).length
+  const bytes = new Uint8Array(Math.ceil(bits / 8))
+  for (;;) {
+    rng(bytes)
+    bytes[0] &= 255 >>> (8 * bytes.length - bits)
+    let candidate = 0n
+    for (const byte of bytes) candidate = candidate * 256n + BigInt(byte)
+    if (candidate <= span) return min + candidate
+  }
+}
+
+/** Prefixo das potências distintas de g. O retorno a 1 fecha o ciclo. */
+function subgroupCycle(input, limit = 100) {
+  const {p,g,n} = validateGroup(input)
+  requireValue(Number.isInteger(limit) && limit >= 1 && limit <= 100, 'Limite de elementos inválido')
+  const elements = []
+  let value = 1n
+  do {
+    elements.push(value)
+    value = value * g % p
+  } while (value !== 1n && elements.length < limit)
+  return {elements, next:value, complete:value === 1n, order:n}
+}
+
+return {requireValue,parseCustom,mod,invMod,powMod,ceilSqrt,isPrime,factorSmall,validateGroup,validatePublic,exponentRange,sampleExponent,subgroupCycle};
+})();
+const module2 = (() => {
+// Leitura estritamente local. Validar as formas persistidas antes de restaurar BigInt.
+const {presets} = module3;
+const {counts} = module4;
+const {requireValue,validatePublic} = module5;
+
+const MAX_BYTES = 10 * 1024 * 1024
+const MAX_ROWS = 20000
+const header = ['schemaVersion','appVersion','runId','experimentId','createdAt','environment','config','runStatus']
+const fields = ['caseId','groupId','p','g','n','target','policy','sessionId','degenerate','algorithm','strategy','phase',
+  'repetition','status','recoveredValid','reason']
+const metricFields = [...counts,'batchSize','elapsedMs','timingScope','traceTruncated']
+const columns = [...header,...fields,...metricFields]
+const encoder = new TextEncoder()
+const stringify = obj => JSON.stringify(obj, (_,v) => typeof v === 'bigint' ? v.toString() : v)
+const check = (v,field) => requireValue(v,'Resultado inválido (' + field + ')')
+
+function keys(obj,list) {
+  check(obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).length === list.length &&
+    list.every(k => Object.hasOwn(obj,k)),list.join(', '))
+}
+function one(v,list) { check(list.includes(v),String(v).slice(0,100)) }
+function int(v,min,max) { check(Number.isSafeInteger(v) && v >= min && v <= max,'inteiro') }
+function str(v,max) { check(typeof v === 'string' && v.length > 0 && v.length <= max,'texto') }
+function decimal(v,max = 18) {
+  str(v,max)
+  check(/^(0|[1-9][0-9]*)$/.test(v),'decimal')
+  return BigInt(v)
+}
+function size(text) {
+  check(typeof text === 'string' && text.length <= MAX_BYTES && encoder.encode(text).length <= MAX_BYTES,'10 MiB')
+}
+
+function validateConfig(c,study) {
+  keys(c,['groups','count','repetitions','warmup','batchSize','allow36','fixtures','sampling','dispersion','limits'])
+  check(Array.isArray(c.groups) && c.groups.length > 0 && c.groups.length <= 8 && new Set(c.groups).size === c.groups.length,'grupos')
+  for (const id of c.groups) {
+    check(Object.hasOwn(presets,id) && (study === 'E1' ? id.startsWith('E1-') :
+      study === 'E2' ? ['X','X-fraco'].includes(id) : id === 'X'),'grupo do estudo')
+  }
+  int(c.count,1,study === 'E1' ? 12 : 30)
+  int(c.warmup,1,3)
+  int(c.repetitions,1,3)
+  int(c.batchSize,1,100)
+  check(typeof c.allow36 === 'boolean' && c.fixtures === 'scientific-v1' && c.sampling === 'prefix-per-stratum' && c.dispersion === 'min-max','metodologia')
+  keys(c.limits,['search','entries','trace','taskMs','batchMs'])
+  check(decimal(c.limits.search) <= 1_000_000n && decimal(c.limits.entries) <= 150_000n,'orçamento')
+  int(c.limits.trace,0,200)
+  int(c.limits.taskMs,0,10000)
+  int(c.limits.batchMs,0,120000)
+}
+
+function validateRow(row, m) {
+  keys(row,[...fields,'metrics'])
+  one(row.groupId,m.config.groups)
+  const group = presets[row.groupId]
+  for (const key of ['p','g','n']) check(decimal(row[key]) === group[key],key)
+  const y = decimal(row.target)
+  check(y > 1n && y < group.p,'alvo')
+  one(row.policy,m.experimentId === 'E3' ? ['restricted','full'] : ['full'])
+  const prefix = [m.experimentId,row.groupId,row.policy,''].join('/')
+  str(row.caseId,128)
+  check(row.caseId.startsWith(prefix),'caseId')
+  const index = decimal(row.caseId.slice(prefix.length),3)
+  check(index >= 1n && index <= BigInt(m.config.count),'índice de instância')
+  if (m.experimentId === 'E4') {
+    check((row.status === 'not_run' && row.sessionId === null) ||
+      (typeof row.sessionId === 'string' && /^[a-f0-9]{32}$/.test(row.sessionId)),'sessão')
+    one(row.strategy,['independent','reused'])
+    one(row.algorithm,['bsgs'])
+  } else {
+    check(row.sessionId === null && row.strategy === 'individual','estratégia')
+    const algorithms = {E1:['dhm','exhaustive','bsgs'], E2:['exhaustive','bsgs'], E3:['exhaustive']}
+    one(row.algorithm,algorithms[m.experimentId])
+  }
+  check(typeof row.degenerate === 'boolean','degeneração')
+  int(row.repetition,1,m.config.repetitions)
+  const phases = {dhm:['one_power','four_powers'],exhaustive:['search'],bsgs:['prepare','query']}
+  if (m.experimentId === 'E1' && row.algorithm !== 'dhm') phases[row.algorithm].push('additional_power')
+  one(row.phase,phases[row.algorithm])
+  one(row.status,['solved','completed','invalid','limit','cancelled','error','not_run'])
+  const success = ['solved','completed'].includes(row.status)
+  if (success) {
+    check(row.reason === null && row.metrics !== null,'resultado concluído')
+    check((row.status === 'solved') === ['query','search'].includes(row.phase),'estado da fase')
+  } else str(row.reason,1024)
+  check(row.status === 'solved' ? row.recoveredValid === true :
+    row.recoveredValid === null || (row.status === 'error' && row.recoveredValid === false),'verificação')
+  if (row.metrics !== null) {
+    check(row.status !== 'not_run','métricas de fase ausente')
+    keys(row.metrics,metricFields)
+    int(row.metrics.batchSize,1,m.config.batchSize)
+    for (const key of counts) decimal(row.metrics[key])
+    check(BigInt(row.metrics.square) <= BigInt(row.metrics.mul),'quadraturas')
+    check(Number.isFinite(row.metrics.elapsedMs) && row.metrics.elapsedMs >= 0,'tempo')
+    const scopes = {one_power:'power',additional_power:'power',four_powers:'four_powers',search:'exhaustive',prepare:'prepare',query:'query'}
+    check(row.metrics.timingScope === scopes[row.phase] && typeof row.metrics.traceTruncated === 'boolean','escopo temporal')
+  }
+}
+
+function validate(m) {
+  keys(m,[...header,'rows'])
+  check(m.schemaVersion === 1,'versão')
+  str(m.appVersion,32)
+  check(/^\d+\.\d+\.\d+$/.test(m.appVersion),'versão do aplicativo')
+  check(typeof m.runId === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(m.runId),'id')
+  one(m.experimentId,['E1','E2','E3','E4'])
+  str(m.createdAt,32)
+  check(Number.isFinite(Date.parse(m.createdAt)) && new Date(m.createdAt).toISOString() === m.createdAt,'data ISO')
+  one(m.runStatus,['completed','partial','limit','cancelled','error'])
+  keys(m.environment,['runtime','userAgent','os','cpu'])
+  str(m.environment.runtime,1024)
+  for (const v of Object.values(m.environment)) if (v !== null) str(v,1024)
+  validateConfig(m.config,m.experimentId)
+  check(Array.isArray(m.rows) && m.rows.length > 0 && m.rows.length <= MAX_ROWS,'linhas')
+  const expected = {E1:7, E2:3, E3:2, E4:3}
+  const perRepetition = expected[m.experimentId]*m.config.count*m.config.groups.length + (m.experimentId === 'E4' ? 1 : 0)
+  check(m.rows.length === perRepetition*m.config.repetitions,'fases ausentes ou excedentes')
+  const ids = new Set()
+  const cases = new Map()
+  for (const row of m.rows) {
+    validateRow(row,m)
+    const properties = [row.target,row.sessionId,row.degenerate].join('/')
+    if (cases.has(row.caseId)) check(cases.get(row.caseId) === properties,'instância divergente')
+    else {
+      validatePublic(BigInt(row.target),presets[row.groupId])
+      cases.set(row.caseId,properties)
+    }
+    if (row.strategy === 'reused' && row.phase === 'prepare') check(row.caseId.endsWith('/1'),'preparação compartilhada')
+    if (m.runStatus === 'completed') one(row.status,['completed','solved','not_run'])
+    const id = [row.caseId,row.algorithm,row.strategy,row.phase,row.repetition].join('/')
+    check(!ids.has(id),'linha duplicada')
+    ids.add(id)
+  }
+}
+
+function exportJSON(manifest) {
+  const text = stringify(manifest)
+  size(text)
+  validate(JSON.parse(text))
+  return text
+}
+
+function imported(m) {
+  validate(m)
+  for (const key of ['search','entries']) m.config.limits[key] = BigInt(m.config.limits[key])
+  for (const row of m.rows) {
+    for (const key of ['p','g','n','target']) row[key] = BigInt(row[key])
+    if (row.metrics) for (const key of counts) row.metrics[key] = BigInt(row.metrics[key])
+  }
+  return {origin:'medido anteriormente — arquivo importado',manifest:m}
+}
+
+function importJSON(text) {
+  size(text)
+  return imported(JSON.parse(text))
+}
+
+function escaped(v) {
+  if (v === null) return ''
+  let text = typeof v === 'object' ? stringify(v) : String(v)
+  if (/^(?:\s*[=+@-]|['\t\r\n])/.test(text)) text = "'" + text
+  return '"' + text.replaceAll('"','""') + '"'
+}
+
+function exportCSV(manifest) {
+  const m = JSON.parse(exportJSON(manifest))
+  const metadata = header.map(k => escaped(m[k]))
+  const lines = [columns.join(',')]
+  for (const row of m.rows) lines.push([...metadata,...fields.map(k => escaped(row[k])),
+    ...metricFields.map(k => escaped(row.metrics?.[k] ?? null))].join(','))
+  const text = lines.join('\r\n')
+  size(text)
+  return text
+}
+
+// Lê uma linha por vez para limitar alocações, inclusive com quebras dentro de aspas.
+function* csvRecords(text) {
+  let row = [], cell = '', quoted = false, closed = false
+  for (let i=0; i<=text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      check(c !== undefined,'aspas abertas')
+      if (c !== '"') cell += c
+      else if (text[i+1] === '"') { cell += '"'; i++ }
+      else { quoted = false; closed = true }
+    } else if ([',','\n','\r',undefined].includes(c)) {
+      check(row.length < columns.length,'colunas em excesso')
+      row.push(cell.startsWith("'") ? cell.slice(1) : cell)
+      cell = ''
+      closed = false
+      if (c !== ',') {
+        if (c === '\r' && text[i+1] === '\n') i++
+        yield row
+        row = []
+      }
+    } else {
+      check(!closed,'texto após aspas')
+      if (c === '"') { check(!cell,'aspas inesperadas'); quoted = true }
+      else cell += c
+    }
+  }
+}
+
+function importCSV(text) {
+  size(text)
+  const records = csvRecords(text.replace(/\r?\n$/,''))
+  const names = records.next().value
+  check(JSON.stringify(names) === JSON.stringify(columns),'cabeçalho')
+  let m, metadata
+  for (const values of records) {
+    check(values.length === columns.length,'quantidade de colunas')
+    const head = values.slice(0,header.length)
+    if (!m) {
+      metadata = JSON.stringify(head)
+      m = Object.fromEntries(header.map((k,i) => [k,head[i]]))
+      check(m.schemaVersion === '1','versão CSV')
+      m.schemaVersion = 1
+      m.config = JSON.parse(m.config)
+      m.environment = JSON.parse(m.environment)
+      m.rows = []
+    } else check(JSON.stringify(head) === metadata,'manifestos divergentes')
+    check(m.rows.length < MAX_ROWS,'linhas')
+    const row = Object.fromEntries(fields.map((k,i) => [k,values[header.length+i]]))
+    for (const k of ['degenerate','recoveredValid','repetition']) row[k] = JSON.parse(row[k] || 'null')
+    for (const k of ['reason','sessionId']) if (row[k] === '') row[k] = null
+    const raw = values.slice(-metricFields.length)
+    row.metrics = null
+    if (raw.some(Boolean)) {
+      row.metrics = Object.fromEntries(metricFields.map((k,i) => [k,raw[i]]))
+      for (const k of ['elapsedMs','batchSize','traceTruncated']) row.metrics[k] = JSON.parse(row.metrics[k])
+    }
+    m.rows.push(row)
+  }
+  check(m,'manifesto vazio')
+  return imported(m)
+}
+
+return {exportJSON,importJSON,exportCSV,importCSV};
+})();
+const module6 = (() => {
+// Só uma tarefa ativa. Cada callback verifica o proprietário e o identificador.
+function createRunner(events){
+  const element=document.getElementById('worker-code')
+  const embeddedSource=element?.textContent
+  element?.remove()
+  let worker, blobURL, active, serial=0
+  function revoke(){if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null}
+  function dispose(){worker?.terminate();worker=null;revoke()}
+  function finish(status,reason){
+    const job=active
+    if(!job)return
+    clearTimeout(job.timer)
+    active=null
+    if(status!=='completed'){
+      dispose()
+      if(job.plan){
+        job.plan.runStatus=status
+        for(const row of job.plan.rows)if(row.reason==='Aguardando execução')row.reason=reason
+      }
+    }
+    events.end(job,status,reason)
+  }
+  function receive(data,owner){
+    if(owner!==worker || !active || active.id!==data.jobId || data.version!==1)return
+    const {type,payload}=data
+    if(type==='started'){revoke();events.progress('Tarefa iniciada')}
+    else if(type==='plan'){active.plan=payload;events.progress('Aquecimento · '+payload.rows.length+' fases previstas')}
+    else if(type==='row'){
+      active.plan.rows[payload.index]=payload.row
+      events.progress((payload.index+1)+' / '+active.plan.rows.length+' fases registradas')
+    }else if(type==='completed'){active.result=payload;finish('completed')}
+    else if(type==='error'){finish('error',payload)}
+  }
+  return {
+    get busy(){return !!active},
+    start(type,payload={}){
+      if(active)return
+      active={id:++serial,type,payload}
+      const deadline=type==='runExperiment'?120000:10000
+      active.timer=setTimeout(()=>finish('limit','Prazo máximo atingido'),deadline)
+      try{
+        if(!worker){
+          if(typeof Worker!=='function')throw Error('Worker indisponível')
+          if(embeddedSource)blobURL=URL.createObjectURL(new Blob([embeddedSource],{type:'text/javascript'}))
+          worker=embeddedSource?new Worker(blobURL):new Worker('./worker.js',{type:'module'})
+          const owner=worker
+          worker.onmessage=({data})=>receive(data,owner)
+          worker.onerror=()=>{if(owner===worker)finish('error','Worker indisponível. As amostras locais continuam disponíveis.')}
+        }
+        worker.postMessage({version:1,jobId:active.id,type,payload})
+      }catch(e){finish('error','Falha ao iniciar o Worker. As amostras reduzidas permanecem disponíveis. '+e.message)}
+    },
+    cancel(){finish('cancelled','Interrompido pelo usuário')}
+  }
+}
+
+return {createRunner};
+})();
+const module7 = (() => {
+// Coordenadas usam apenas os grupos de E1 (até 40 bits) e contagens limitadas.
+const {presets} = module3;
+const ns='http://www.w3.org/2000/svg'
+const palette=['#1d4ed8','#047857','#92400e','#523e76']
+function svgNode(tag,attrs,content){
+  const el=document.createElementNS(ns,tag)
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+  if(content!=null)el.textContent=content
+  return el
+}
+function plot(container,series,xLabel,yLabel,logY=false){
+  const all=series.flatMap(s=>s.points).filter(p=>p.y!==null && (!logY || p.y>0))
+  if(!all.length){container.textContent='Sem pontos medidos nesta escala.';return}
+  const minX=Math.min(...all.map(p=>p.x)),maxX=Math.max(...all.map(p=>p.x))
+  const yValue=y=>logY?Math.log2(y):y
+  const maxY=Math.max(1,...all.map(p=>yValue(p.y)))
+  const X=x=>64+586*(x-minX)/(maxX-minX||1)
+  const Y=y=>170-143*yValue(y)/maxY
+  const svg=svgNode('svg',{viewBox:'0 0 700 214',role:'img','aria-label':yLabel+' por '+xLabel})
+  for(let tick=0;tick<=4;tick++){
+    const v=maxY*tick/4,y=170-143*tick/4
+    svg.append(svgNode('line',{x1:64,x2:650,y1:y,y2:y,stroke:'#d1d8da'}))
+    const shown=logY?2**v:v
+    svg.append(svgNode('text',{x:58,y:y+4,'text-anchor':'end'},Math.round(shown).toLocaleString('pt-BR')))
+  }
+  for(const value of [...new Set(all.map(p=>p.x))]){
+    svg.append(svgNode('text',{x:X(value),y:188,'text-anchor':'middle'},value.toLocaleString('pt-BR',{maximumFractionDigits:1})))
+  }
+  svg.append(svgNode('text',{x:64,y:15},yLabel),svgNode('text',{x:355,y:210,'text-anchor':'middle'},xLabel))
+  const legend=document.createElement('div');legend.className='legend'
+  for(const [index,s] of series.entries()){
+    const color=palette[index%palette.length]
+    let coords=''
+    for(const p of s.points){
+      if(p.y===null || (logY && p.y<=0)){coords+='|';continue}
+      coords+=X(p.x)+','+Y(p.y)+' '
+    }
+    for(const part of coords.split('|').filter(s=>s.trim())){
+      svg.append(svgNode('polyline',{points:part,fill:'none',stroke:color,'stroke-width':s.theory?1.5:2.5,'stroke-dasharray':s.theory?'5 4':'none'}))
+    }
+    for(const p of s.points.filter(p=>p.y!==null && (!logY||p.y>0))){
+      if(s.theory)continue
+      const x=X(p.x),y=Y(p.y)
+      const dot=index%2?svgNode('rect',{x:x-3,y:y-3,width:6,height:6,fill:color}):svgNode('circle',{cx:x,cy:y,r:4,fill:color})
+      dot.append(svgNode('title',{},s.label+' · '+p.y));svg.append(dot)
+    }
+    const label=document.createElement('span');label.textContent=(s.theory?'┄ ':index%2?'■ ':'● ')+s.label
+    label.style.color=color;legend.append(label)
+  }
+  container.append(svg,legend)
+}
+
+function drawScientific(container,m,points){
+  if(m.experimentId==='E1'){
+    const groups=m.config.groups.map(id=>presets[id]).sort((a,b)=>Number(a.n-b.n))
+    const series=['Uma potência','Busca incremental','BSGS (P + Q)'].map(label=>({label,points:groups.map(g=>({
+      x:Math.log2(Number(g.n)),y:points.find(p=>p.label===g.id+' · '+label)?.value ?? null}))}))
+    for(const [label,fn] of [['log₂ n',Math.log2],['√n',Math.sqrt],['n',n=>n]]){
+      series.push({label:'Teoria · '+label,theory:true,points:groups.map(g=>({x:Math.log2(Number(g.n)),y:fn(Number(g.n))}))})
+    }
+    plot(container,series,'log₂ da ordem n','Multiplicações · escala logarítmica',true)
+    return true
+  }
+  if(m.experimentId==='E4'){
+    const series=['independente','reutilizado'].map(label=>({label,points:points.filter(p=>p.label.endsWith(label)).map(p=>({
+      x:Number(p.label.split(' · ')[0].slice(2)),y:p.value}))}))
+    plot(container,series,'Número de alvos','Multiplicações acumuladas')
+    return true
+  }
+  return false
+}
+
+return {drawScientific};
+})();
+const module1 = (() => {
+const {exportJSON,exportCSV,importJSON,importCSV} = module2;
+const {createRunner} = module6;
+const {drawScientific} = module7;
+
+const $=id=>document.getElementById(id)
+const labels={E1:'G1 · Crescimento',E2:'G2 · Ordem do subgrupo',E3:'G3 · Expoentes restritos',E4:'G4 · Pré-computação'}
+const phases={one_power:'Uma potência',four_powers:'Quatro potências DHM',search:'Busca incremental',prepare:'Preparo BSGS',query:'Consulta BSGS',additional_power:'Potência adicional'}
+const statuses={completed:'Concluído',solved:'Resolvido',not_run:'Ausente',invalid:'Inválido',limit:'Limite',cancelled:'Interrompido',partial:'Parcial',error:'Erro'}
+const fmt=x=>x==null?'—':x.toLocaleString('pt-BR',{maximumFractionDigits:3})
+function median(values){
+  if(!values.length)return null
+  const a=[...values].sort((x,y)=>x-y)
+  const mid=Math.floor(a.length/2)
+  return a.length%2?a[mid]:(a[mid]+a[mid-1])/2
+}
+function sum(rows){
+  if(!rows.length || rows.some(r=>!['completed','solved'].includes(r.status)))return null
+  const total=rows.reduce((s,r)=>s+BigInt(r.metrics.mul),0n)
+  if(total>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Contagem além da escala do gráfico. Consulte o valor integral na tabela bruta.')
+  return Number(total)
+}
+// Agrupa primeiro por instância para não contar três repetições como três casos.
+function graphData(m){
+  const measure=r=>['solved','completed'].includes(r.status)
+  const points=[]
+  if(m.experimentId==='E4'){
+    for(const n of [1,5,10,20,30].filter(n=>n<=m.config.count)){
+      for(const strategy of ['independent','reused']){
+        const rows=m.rows.filter(r=>r.repetition===1 && r.strategy===strategy && Number(r.caseId.split('/').at(-1))<=n)
+        points.push({label:'N='+n+' · '+(strategy==='reused'?'reutilizado':'independente'),value:sum(rows)})
+      }
+    }
+  }else{
+    for(const id of m.config.groups){
+      const subset=m.rows.filter(r=>r.groupId===id)
+      for(const policy of [...new Set(subset.map(r=>r.policy))]){
+        const rows=subset.filter(r=>r.policy===policy && r.repetition===1)
+        const prefix=m.experimentId==='E3'?(policy==='restricted'?'Alice 1–255':'Alice 1–524.368'):id
+        for(const phase of (m.experimentId==='E1'?['one_power','four_powers','search','bsgs']:m.experimentId==='E2'?['search','bsgs']:['search'])){
+          const values=[]
+          for(const caseId of new Set(rows.map(r=>r.caseId))){
+            const used=rows.filter(r=>r.caseId===caseId && (phase==='bsgs'?['prepare','query'].includes(r.phase):r.phase===phase))
+            if(used.length && used.every(measure))values.push(sum(used))
+          }
+          points.push({label:prefix+' · '+(phase==='bsgs'?'BSGS (P + Q)':phases[phase]),value:median(values)})
+        }
+      }
+    }
+  }
+  return points
+}
+
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}))
+  const a=document.createElement('a')
+  a.href=url;a.download=name;a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+function laboratory(table){
+  let study='E1',message='',progress='',frame,visible=false
+  const runs=new Map(),selected=new Map(),loading=new Set(),samples=new Map()
+  for(const id of Object.keys(labels)){
+    const node=$('sample-'+id)
+    if(node){samples.set(id,node.textContent);node.remove()}
+  }
+  function save(m,origin){
+    if(!runs.has(m.experimentId))runs.set(m.experimentId,[])
+    runs.get(m.experimentId).push({m,origin})
+    selected.set(m.experimentId,runs.get(m.experimentId).length-1)
+  }
+  const runner=createRunner({
+    progress(text){
+      progress=text
+      if(!frame)frame=requestAnimationFrame(()=>{frame=null;if($('progress'))$('progress').textContent=progress})
+    },
+    end(job,status,reason){
+      progress=''
+      if(job.type==='runExperiment' && (job.result || job.plan)){
+        save(job.result ?? job.plan,status==='completed'?'Execução local':'Até o último progresso recebido')
+      }
+      if(status!=='completed')message=reason
+      else if(job.type==='reference' && job.result.mathOnly){
+        message='R · troca matemática com expoentes '+(job.result.fixed?'fixos':'sorteados')+
+          ' · igualdade dos segredos: '+(job.result.equal?'confirmada':'divergente')+
+          '. Mensageria indisponível. '+job.result.reason
+      }else if(job.type==='reference')message='R · ffdhe2048 · sessão '+job.result.id.slice(0,8)+' · v'+job.result.version+' · Bob recebeu “'+job.result.received+'”.'
+      else if(job.type==='table')message='Tabela D1 '+(job.result.reused?'reutilizada':'preparada com '+job.result.prep+' multiplicações')+' · consulta com '+job.result.query+' multiplicação · x = '+job.result.x+'.'
+      else message='Execução concluída.'
+      if(visible)draw()
+    }
+  })
+  async function loadSample(id){
+    if(loading.has(id) || runs.has(id))return
+    loading.add(id)
+    try{
+      let raw=samples.get(id)
+      if(!raw){
+        const response=await fetch('../results/demo/'+id+'.json')
+        if(!response.ok)throw Error('Amostra local '+id+' indisponível')
+        raw=await response.text()
+      }
+      const {manifest}=importJSON(raw)
+      if(!runs.has(id))save(manifest,'Integração reduzida · Node local')
+    }catch(e){message=e.message}
+    finally{if(visible && study===id)draw()}
+  }
+  function run(type){
+    message='';progress='Iniciando…';runner.start(type,{study});draw()
+  }
+  function draw(){
+    const root=$('lab')
+    if(!visible){root.replaceChildren();return}
+    root.innerHTML=`<article class="box"><div class="row spread"><h2>Laboratório de resultados</h2><label>Estudo <select id="study"></select></label></div>
+    <div class="row action"><button id="run">Medir amostra reduzida</button><button id="cancel">Interromper</button><button id="ref">Testar ffdhe2048</button><button id="cache">Consultar tabela D1</button></div>
+    <p id="progress" role="status"></p><p id="lab-message" role="status"></p>
+    <div id="data"></div>
+    <div class="row action"><label>Importar resultados <input type="file" id="import" accept=".json,.csv"></label></div></article>`
+    for(const [id,title] of Object.entries(labels))$('study').add(new Option(title,id))
+    $('study').value=study
+    $('study').onchange=e=>{study=e.target.value;message='';draw()}
+    for(const [id,type] of [['run','runExperiment'],['ref','reference'],['cache','table']]){
+      $(id).disabled=runner.busy;$(id).onclick=()=>run(type)
+    }
+    $('cancel').disabled=!runner.busy;$('cancel').onclick=()=>runner.cancel()
+    $('lab-message').textContent=message;$('progress').textContent=progress
+    $('import').onchange=async e=>{
+      const file=e.target.files[0];if(!file)return
+      try{
+        if(file.size>10*1024*1024)throw Error('Arquivo maior que 10 MiB')
+        const text=await file.text()
+        const {manifest,origin}=file.name.toLowerCase().endsWith('.csv')?importCSV(text):importJSON(text)
+        save(manifest,origin);study=manifest.experimentId;message='Arquivo importado.'
+      }catch(err){message='Importação rejeitada. '+err.message}
+      if(visible)draw()
+    }
+    const entries=runs.get(study)
+    if(!entries){loadSample(study);return}
+    const {m,origin}=entries[selected.get(study)]
+    $('data').innerHTML=`<div class="row action"><label>Medição <select id="run-id"></select></label><button id="json">Exportar JSON</button><button id="csv">Exportar CSV</button></div><p class="muted" id="meta"></p>
+    <figure><figcaption id="caption"></figcaption><div id="bars"></div></figure>
+    <details><summary>Valores, referência teórica e dados brutos</summary><div id="values"></div><p id="theory"></p><div class="scroll" id="raw"></div></details>`
+    entries.forEach(({m,origin},i)=>$('run-id').add(new Option(origin+' · '+m.runId.slice(0,8),String(i))))
+    $('run-id').value=String(selected.get(study))
+    $('run-id').onchange=e=>{selected.set(study,Number(e.target.value));draw()}
+    for(const ext of ['json','csv'])$(ext).onclick=()=>{
+      try{download(m.experimentId+'-'+m.runId+'.'+ext,ext==='json'?exportJSON(m):exportCSV(m),ext==='json'?'application/json':'text/csv;charset=utf-8')}
+      catch(e){$('lab-message').textContent=e.message}
+    }
+    $('meta').textContent=[origin,'DHM Lab '+m.appVersion,m.environment.runtime,m.createdAt,statuses[m.runStatus],m.rows.length+' linhas',m.config.repetitions+' repetição(ões)'].join(' · ')
+    let points=[]
+    try{points=graphData(m)}catch(e){$('lab-message').textContent=e.message}
+    $('caption').textContent=labels[study]+' · '+(study==='E4'?'custo acumulado':'mediana das instâncias concluídas, repetição 1')+' em multiplicações · '+(study==='E1'?'escala logarítmica':'escala linear')
+    const max=Math.max(1,...points.map(p=>p.value ?? 0))
+    if(!drawScientific($('bars'),m,points))for(const p of points){
+      const line=document.createElement('div');line.className='barrow'
+      const name=document.createElement('span');name.textContent=p.label
+      const axis=document.createElement('span');axis.className='axis'
+      const bar=document.createElement('b');bar.style.width=(100*(p.value??0)/max)+'%';axis.append(bar)
+      const num=document.createElement('span');num.textContent=p.value==null?'ausente':fmt(p.value)
+      line.append(name,axis,num);$('bars').append(line)
+    }
+    $('values').append(table(['Série','Multiplicações'],points.map(p=>[p.label,fmt(p.value)])))
+    const theory={E1:'Referências teóricas de crescimento em operações de grupo: exponenciação O(log n), busca O(n), BSGS O(√n).',
+      E2:'Referência teórica: o pior caso da busca cresce com a ordem n; o tamanho da tabela BSGS é ⌈√n⌉.',
+      E3:'Referência teórica: a busca incremental até x requer x multiplicações. Em ambas as políticas Bob usa o domínio completo.',
+      E4:'Referência teórica: NP + ΣQᵢ e P + ΣQᵢ. A diferença prevista em multiplicações é (N−1)P.'}
+    $('theory').textContent=theory[study]
+    if(study==='E4'){
+      const averages=points.map(p=>[p.label,p.value===null?'—':fmt(p.value/Number(p.label.split(' · ')[0].slice(2)))])
+      $('values').append(table(['Prefixo e estratégia','Média por alvo (multiplicações)'],averages))
+    }
+    if(study==='E3'){
+      const samples=m.rows.filter(r=>r.repetition===1).map(r=>[r.caseId,r.policy==='restricted'?'1–255':'Completo',fmt(r.metrics?.mul)])
+      $('values').append(table(['Instância','Domínio de Alice','Multiplicações por alvo'],samples))
+    }
+    let page=0
+    const raw=$('raw'), pageSize=40
+    function showPage(){
+      const start=page*pageSize
+      const subset=m.rows.slice(start,start+pageSize)
+      raw.replaceChildren(table(['Instância','Estratégia','Fase','Repetição','Estado','mul','ms','Motivo'],subset.map(r=>[r.caseId,
+        ({individual:'Individual',reused:'Reutilizada',independent:'Independente'})[r.strategy],phases[r.phase],
+        r.repetition,statuses[r.status],fmt(r.metrics?.mul),fmt(r.metrics?.elapsedMs),r.reason])))
+      if(m.rows.length<=pageSize)return
+      const controls=document.createElement('div');controls.className='row'
+      const prev=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span')
+      prev.textContent='Anteriores';next.textContent='Seguintes'
+      label.textContent=(start+1)+'–'+(start+subset.length)+' de '+m.rows.length+' linhas'
+      prev.disabled=page===0;next.disabled=start+pageSize>=m.rows.length
+      prev.onclick=()=>{page--;showPage()};next.onclick=()=>{page++;showPage()}
+      controls.append(prev,label,next);raw.append(controls)
+    }
+    showPage()
+  }
+  return function show(on){visible=on;draw()}
+}
+
+return {graphData,laboratory};
+})();
+const module9 = (() => {
+// Algoritmos de grupo sobre resíduos. Nenhuma dependência do protocolo de mensagens.
+const {validateGroup, validatePublic, invMod, powMod, ceilSqrt, requireValue} = module5;
+const {metrics} = module4;
+
+const limits = Object.freeze({search:1_000_000n, entries:150_000n, trace:200, taskMs:10_000, batchMs:120_000})
+const tables = new WeakMap()
+const absent = (status, reason) => ({status, reason, metrics:null, trace:[]})
+
+function groupForDlp(input) {
+  requireValue(Object.keys(input).every(k => ['p','g','n','id','factors'].includes(k)), 'Esperado apenas o grupo matemático')
+  return validateGroup(input)
+}
+
+function task(scope, options, start) {
+  const limit = options.traceLimit ?? 0
+  const timeout = options.timeoutMs ?? limits.taskMs
+  requireValue(Number.isSafeInteger(limit) && limit >= 0 && limit <= limits.trace, 'Limite de traço inválido')
+  requireValue(Number.isFinite(timeout) && timeout >= 0 && timeout <= limits.taskMs, 'Prazo inválido')
+  const m = metrics(scope)
+  const trace = []
+  const invocationStart = performance.now()
+  function finish(status, reason = null) {
+    m.elapsedMs = performance.now() - invocationStart
+    return {status, reason, metrics:m, trace}
+  }
+  return {m, finish, limit, step(data) {
+    if (trace.length < limit) trace.push(data)
+    else m.traceTruncated = true
+  }, stop() {
+    if (options.shouldCancel?.()) return finish('cancelled', 'Interrupção solicitada')
+    if (performance.now() - start >= timeout) return finish('limit', 'Tempo máximo atingido')
+  }}
+}
+
+// Agrupa chamadas depois da validação. A verificação do representante ocorre
+// após o cronômetro. Métricas de um lote completo são por chamada.
+function measure(scope, options, kernel) {
+  const batchSize = options.batchSize ?? 1
+  requireValue(Number.isSafeInteger(batchSize) && batchSize >= 1 && batchSize <= 100,'Lote temporal inválido')
+  const start = performance.now()
+  let result
+  for (let i=0; i<batchSize; i++) {
+    result = undefined
+    result = kernel(task(scope,options,start))
+    if (!['solved','completed'].includes(result.status)) return result
+  }
+  result.metrics.elapsedMs = (performance.now() - start) / batchSize
+  result.metrics.batchSize = batchSize
+  return result
+}
+
+function verify(result, group, y, x) {
+  if (result.status !== 'solved') return result
+  const valid = x >= 0n && x < group.n && powMod(group.g,x,group.p) === y
+  if (!valid) return {status:'error', reason:'Verificação independente falhou', metrics:result.metrics,
+    trace:result.trace, recoveredValid:false}
+  return {...result, x, recoveredValid:true}
+}
+
+function budget(value, max) {
+  requireValue(typeof value === 'bigint' && value >= 0n && value <= max, 'Orçamento fora da faixa')
+  return value
+}
+
+/** Busca padrão inclui zero. maxExponent explicita uma política pública 1..L. */
+function exhaustive(input, y, options = {}) {
+  try {
+    const group = groupForDlp(input)
+    if (group.id === 'R') return absent('not_run','R reservado à referência teórica')
+    validatePublic(y,group,{allowIdentity:true})
+    const maxMul = budget(options.maxMul ?? limits.search, limits.search)
+    const restricted = options.maxExponent !== undefined
+    const last = restricted ? options.maxExponent : group.n - 1n
+    requireValue(typeof last === 'bigint' && last >= 1n && last < group.n, 'Política inválida')
+    if (last > maxMul && options.maxMul === undefined) return absent('limit','Pior caso excede orçamento')
+    const result = measure('exhaustive',options,run => {
+      let value = 1n
+      for (let x = 0n; x <= last; x++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        if (!restricted || x > 0n) {
+          run.m.compare++
+          const hit = value === y
+          if (run.limit) run.step({x,value,hit})
+          if (hit) return {...run.finish('solved'),x}
+        }
+        if (x < last) {
+          if (run.m.mul >= maxMul) return run.finish('limit','Orçamento de multiplicações')
+          value = value * group.g % group.p
+          run.m.mul++
+        }
+      }
+      return run.finish('invalid','Sem representante no domínio da política')
+    })
+    return verify(result,group,y,result.x)
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+function tableId(group, m) {
+  return ['BSGS/v1',group.p,group.g,group.n,m].join('/')
+}
+
+/** O handle imutável identifica uma Map privada, descartável por GC. */
+function prepareBsgs(input, options = {}) {
+  try {
+    const group = groupForDlp(input)
+    if (group.id === 'R') return absent('not_run','R reservado à referência teórica')
+    const m = ceilSqrt(group.n)
+    if (m > budget(options.maxEntries ?? limits.entries, limits.entries)) return absent('limit','Limite de entradas')
+    const id = tableId(group,m)
+    const result = measure('prepare',options,run => {
+      const table = new Map()
+      let value = 1n
+      for (let j=0n; j<m; j++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        table.set(value,j)
+        run.m.insert++
+        run.m.peakEntries++
+        if (run.limit) run.step({j,value})
+        value = value * group.g % group.p
+        run.m.mul++
+      }
+      const factor = invMod(value,group.p)
+      run.m.inverse++
+      return {...run.finish('completed'), table, factor}
+    })
+    if (result.status !== 'completed') return result
+    const {table,factor,...phase} = result
+    const prepared = Object.freeze({id,m,factor,group})
+    tables.set(prepared,table)
+    return {...phase,prepared}
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+function solveBsgs(prepared, y, options = {}) {
+  try {
+    const table = tables.get(prepared)
+    requireValue(table, 'Tabela incompleta ou desconhecida')
+    const {group,m,factor,id} = prepared
+    if (options.group) requireValue(id === tableId(groupForDlp(options.group),m), 'Tabela incompatível')
+    validatePublic(y,group,{allowIdentity:true})
+    const rows = (group.n + m - 1n) / m
+    const result = measure('query',options,run => {
+      run.m.peakEntries = m
+      let value = y
+      for (let i=0n; i<rows; i++) {
+        const stopped = run.stop()
+        if (stopped) return stopped
+        const j = table.get(value)
+        run.m.lookup++
+        if (run.limit) run.step({i,value,j:j ?? null})
+        if (j !== undefined) return {...run.finish('solved'),x:i*m+j}
+        if (i+1n < rows) {
+          value = value * factor % group.p
+          run.m.mul++
+        }
+      }
+      return run.finish('error','Tabela esgotada sem solução')
+    })
+    return verify(result,group,y,result.x)
+  } catch (e) { return absent('invalid',e.message) }
+}
+
+/** Cache da demonstração. Cada lote científico constrói suas próprias tabelas. */
+function createBsgsCache() {
+  let current
+  return Object.freeze({
+    prepare(input, options = {}) {
+      let group, maxEntries
+      try {
+        group = groupForDlp(input)
+        maxEntries = budget(options.maxEntries ?? limits.entries,limits.entries)
+      } catch (error) { return absent('invalid',error.message) }
+      const m = ceilSqrt(group.n)
+      if (current?.id === tableId(group,m) && m <= maxEntries) {
+        return {...absent('not_run','Tabela compatível já preparada'),prepared:current,reused:true}
+      }
+      current = undefined
+      const result = prepareBsgs(group,options)
+      current = result.prepared
+      return {...result,reused:false}
+    },
+    clear() { current = undefined }
+  })
+}
+
+/** Mensagem de dados clonáveis. O Worker da Fase 5 poderá despachá-la. */
+function makeDlpJob(jobId, input, y, algorithm, {maxExponent} = {}) {
+  requireValue(Number.isSafeInteger(jobId) && jobId >= 1, 'ID de tarefa inválido')
+  requireValue(['exhaustive','bsgs'].includes(algorithm), 'Algoritmo inválido')
+  const {p,g,n} = groupForDlp(input)
+  validatePublic(y,{p,g,n},{allowIdentity:true})
+  const payload = {group:{p,g,n},target:y,algorithm}
+  if (maxExponent !== undefined) {
+    requireValue(algorithm === 'exhaustive' && typeof maxExponent === 'bigint' &&
+      maxExponent >= 1n && maxExponent < n, 'Política da tarefa inválida')
+    payload.maxExponent = maxExponent
+  }
+  return {version:1,jobId,type:'solveDlp',payload}
+}
+
+return {limits,exhaustive,prepareBsgs,solveBsgs,createBsgsCache,makeDlpJob};
+})();
+const module8 = (() => {
+const {presets} = module3;
+const {powMod, subgroupCycle} = module5;
+const {exhaustive, prepareBsgs, solveBsgs} = module9;
+
+// Exercícios fixos e independentes dos registros de comunicação.
+function logarithm() {
+  const g = presets.D1
+  const search = exhaustive(g,17n,{traceLimit:12})
+  const prep = prepareBsgs(g,{traceLimit:12})
+  const query = solveBsgs(prep.prepared,17n,{traceLimit:12})
+  if (!search.recoveredValid || !query.recoveredValid || search.x !== query.x) throw Error('Divergência no exercício')
+  return {x:query.x, value:powMod(g.g,query.x,g.p),mul:search.metrics.mul,compare:search.metrics.compare,
+    P:prep.metrics.mul,inverse:prep.metrics.inverse,Q:query.metrics.mul,lookups:query.metrics.lookup,
+    m:prep.prepared.m,hit:query.trace.at(-1),babies:prep.trace}
+}
+
+function cycles(own) {
+  const group=own ? presets.D2b : presets.D2a
+  return {group,...subgroupCycle(group)}
+}
+
+function precompute(cache) {
+  const g=presets.D1
+  const targets=[8n,17n,19n,4n,10n]
+  // Cada comparação mede uma preparação nova inclusive na estratégia compartilhada.
+  cache?.clear()
+  const common=cache ? cache.prepare(g) : prepareBsgs(g)
+  const P=common.metrics.mul
+  let cold=0n, shared=P
+  const rows=targets.map((target,index)=>{
+    const prep=prepareBsgs(g)
+    const independent=solveBsgs(prep.prepared,target)
+    const reused=solveBsgs(common.prepared,target)
+    if (!independent.recoveredValid || !reused.recoveredValid || independent.x!==reused.x) throw Error('Consulta divergente')
+    cold+=prep.metrics.mul+independent.metrics.mul
+    shared+=reused.metrics.mul
+    if(cold-shared!==BigInt(index)*P)throw Error('Identidade de custo inválida')
+    return [index+1,target,prep.metrics.mul,index===0?P:0n,reused.metrics.mul,cold,shared]
+  })
+  return {P,rows,cold,shared,saved:cold-shared}
+}
+
+return {logarithm,cycles,precompute};
+})();
+const module11 = (() => {
+const {requireValue} = module5;
+
+const directions = Object.freeze(['A>B', 'B>A'])
+const encoder = new TextEncoder()
+const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true})
+const counterLimit = 1n << 96n
+const allocations = new WeakMap()
+const channels = new WeakMap()
+const senders = new WeakMap()
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+
+/** Apenas identidades novas recebem um alocador de nonces. */
+function newSessionIdentity(api = crypto) {
+  const identity = Object.freeze({id:hex(api.getRandomValues(new Uint8Array(16))),
+    saltHex:hex(api.getRandomValues(new Uint8Array(32)))})
+  allocations.set(identity, {'A>B':0n, 'B>A':0n})
+  return identity
+}
+
+function bindTranscript(identity, {p,g,n,A,B,version=1}) {
+  const allocation = allocations.get(identity)
+  requireValue(allocation, 'Identidade de sessão desconhecida')
+  requireValue(version === 1 || version === 2, 'Versão de protocolo inválida')
+  const record = Object.freeze({...identity, p,g,n,A,B,version})
+  channels.set(record,allocation)
+  return record
+}
+
+function bytesOf(hexString) {
+  return Uint8Array.from(hexString.match(/../g) ?? [], s => parseInt(s, 16))
+}
+
+function fixedBytes(value, size) {
+  requireValue(typeof value === 'bigint' && value >= 0n && value < (1n << BigInt(size * 8)), 'Inteiro fora da largura')
+  return bytesOf(value.toString(16).padStart(size * 2, '0'))
+}
+
+function encodeSecret(s, p) {
+  requireValue(typeof p === 'bigint' && s >= 1n && s < p, 'Segredo fora do corpo')
+  return fixedBytes(s, Math.ceil(p.toString(2).length / 8))
+}
+
+function makeTranscript({id, p, g, n, A, B, saltHex, version=1}) {
+  requireValue(typeof id === 'string' && /^[a-f0-9]{32}$/.test(id) &&
+    typeof saltHex === 'string' && /^[a-f0-9]{64}$/.test(saltHex), 'ID ou salt inválido')
+  const numbers = [p, g, n, A, B].map(value => {
+    requireValue(typeof value === 'bigint' && value > 0n, 'Transcrição inválida')
+    return value.toString()
+  })
+  return JSON.stringify(['DHM-LAB/v'+version, id, ...numbers, saltHex])
+}
+
+async function importHkdf(ikm, usage, api = crypto) {
+  return api.subtle.importKey('raw', ikm, 'HKDF', false, [usage])
+}
+
+function hkdfParams(salt, info) {
+  return {name:'HKDF', hash:'SHA-256', salt, info}
+}
+
+/** Cada chamada pertence a um único participante. As chaves ficam no controlador. */
+async function deriveDirectionalKeys(secret, record, role, api = crypto) {
+  requireValue(role === 'A' || role === 'B', 'Papel inválido')
+  const transcript = makeTranscript(record)
+  const material = await importHkdf(encodeSecret(secret, record.p), 'deriveKey', api)
+  const version = record.version ?? 1
+  const context = version === 2
+    ? hex(new Uint8Array(await api.subtle.digest('SHA-256',encoder.encode(transcript))))
+    : transcript
+  const entries = await Promise.all(directions.map(async direction => {
+    const info = encoder.encode(JSON.stringify(['DHM-LAB/key/v'+version, context, direction]))
+    const usage = direction[0] === role ? 'encrypt' : 'decrypt'
+    const key = await api.subtle.deriveKey(hkdfParams(bytesOf(record.saltHex), info), material,
+      {name:'AES-GCM', length:128}, false, [usage])
+    if (usage === 'encrypt' && channels.has(record)) {
+      senders.set(key, {record, direction, allocation:channels.get(record)})
+    }
+    return [direction, key]
+  }))
+  return Object.freeze(Object.fromEntries(entries))
+}
+
+function gcm(record, direction, seqDec, iv) {
+  const aad = ['DHM-LAB/msg/v'+(record.version ?? 1), makeTranscript(record), direction, seqDec]
+  return {name:'AES-GCM', iv, additionalData:encoder.encode(JSON.stringify(aad)), tagLength:128}
+}
+
+function nonceBytes(seq) {
+  return fixedBytes(seq, 12)
+}
+
+/** Reserva síncrona por identidade de sessão e direção, inclusive após nova derivação. Uma rejeição de encrypt consome o contador. */
+async function encryptPacket(record, keys, direction, text, api = crypto) {
+  requireValue(directions.includes(direction) && typeof text === 'string' && text.length <= 4096, 'Direção ou mensagem inválida')
+  const bytes = encoder.encode(text)
+  requireValue(bytes.length <= 4096, 'Mensagem acima de 4 KiB')
+  const key = keys[direction]
+  const sender = senders.get(key)
+  requireValue(sender?.record === record && sender.direction === direction, 'Chave de envio incompatível')
+  const seq = sender.allocation[direction]
+  requireValue(seq < counterLimit, 'Contador esgotado')
+  const iv = nonceBytes(seq)
+  const seqDec = seq.toString()
+  sender.allocation[direction] = seq + 1n
+  const buffer = await api.subtle.encrypt(gcm(record, direction, seqDec, iv), key, bytes)
+  return Object.freeze({sessionId:record.id, direction, seqDec, nonceHex:hex(iv), ciphertextTagHex:hex(new Uint8Array(buffer))})
+}
+
+function validatePacket(record, packet) {
+  const {sessionId, direction, seqDec, nonceHex, ciphertextTagHex} = packet
+  const keys = ['sessionId','direction','seqDec','nonceHex','ciphertextTagHex']
+  requireValue(Object.keys(packet).length === keys.length && keys.every(k => Object.hasOwn(packet,k)) &&
+    sessionId === record.id && directions.includes(direction), 'Pacote incompatível')
+  requireValue(typeof seqDec === 'string' && seqDec.length <= 29 && /^(0|[1-9][0-9]*)$/.test(seqDec), 'Sequência inválida')
+  requireValue(nonceHex === hex(nonceBytes(BigInt(seqDec))), 'Nonce incoerente')
+  requireValue(typeof ciphertextTagHex === 'string' && ciphertextTagHex.length >= 32 &&
+    ciphertextTagHex.length <= 8224 && ciphertextTagHex.length % 2 === 0 && /^[a-f0-9]+$/.test(ciphertextTagHex), 'Cifra ou tag inválida')
+  return {sessionId, direction, seqDec, nonceHex, ciphertextTagHex}
+}
+
+async function decryptPacket(record, keys, packet, api = crypto) {
+  const {direction, seqDec, nonceHex, ciphertextTagHex} = validatePacket(record, packet)
+  const result = await api.subtle.decrypt(gcm(record, direction, seqDec, bytesOf(nonceHex)), keys[direction], bytesOf(ciphertextTagHex))
+  return decoder.decode(result)
+}
+
+return {directions,hex,newSessionIdentity,bindTranscript,encodeSecret,makeTranscript,importHkdf,hkdfParams,deriveDirectionalKeys,nonceBytes,encryptPacket,validatePacket,decryptPacket};
+})();
+const module10 = (() => {
+const {validateGroup, validatePublic, powMod, sampleExponent, requireValue, exponentRange} = module5;
+const {presets} = module3;
+const {deriveDirectionalKeys, directions, encryptPacket, decryptPacket, validatePacket, newSessionIdentity, bindTranscript} = module11;
+
+/** Seleção explícita pelo observador. ID, salt e chaves continuam novos. */
+const demoExponents = Object.freeze({
+  D1:Object.freeze({a:6n, b:15n}),
+  X:Object.freeze({a:314159n, b:271828n}),
+  'X-fraco':Object.freeze({a:7n, b:11n})
+})
+
+function participant(group, policy, exponent, rng) {
+  const x = exponent === undefined ? sampleExponent(group.n, policy, rng) : exponent
+  requireValue(typeof x === 'bigint' && x >= policy.min && x <= policy.max, 'Expoente fora da política')
+  return {exponent:x, publicValue:powMod(group.g, x, group.p), messages:[]}
+}
+
+function exchange(input, {a, b, policyA, policyB, rng} = {}) {
+  const group = validateGroup(input)
+  const policy = Object.freeze({initiator:exponentRange(group.n, policyA), responder:exponentRange(group.n, policyB)})
+  const alice = participant(group, policy.initiator, a, rng)
+  const bob = participant(group, policy.responder, b, rng)
+  const A = validatePublic(alice.publicValue, group)
+  const B = validatePublic(bob.publicValue, group)
+  alice.secret = powMod(B, alice.exponent, group.p)
+  bob.secret = powMod(A, bob.exponent, group.p)
+  requireValue(alice.secret === bob.secret, 'Segredos divergentes')
+  return {alice, bob, group, policy, A, B, degenerate:alice.secret === 1n}
+}
+
+const sessions = new WeakMap()
+
+function state(session) {
+  const data = sessions.get(session)
+  requireValue(data, 'Sessão desconhecida')
+  return data
+}
+
+function ready(data) {
+  requireValue(data.status === 'ready', 'Sessão indisponível')
+}
+
+/** A interface recebe um identificador opaco. A criação pode ser acompanhada em etapas. */
+function configureSession(input = presets.X, {api = crypto, a, b, policyA, policyB, rng} = {}) {
+  const group = validateGroup(input)
+  const identity = newSessionIdentity(api)
+  const {id} = identity
+  const handle = Object.freeze({id, get status() { return state(this).status }})
+  sessions.set(handle, {api, group, status:'configured', options:{a,b,policyA:exponentRange(group.n,policyA),
+    policyB:exponentRange(group.n,policyB),rng:rng ?? (bytes => api.getRandomValues(bytes))},
+    identity, reserved:0, packets:[], received:new Set()})
+  return handle
+}
+
+async function establish(session) {
+  const data = state(session)
+  requireValue(data.status === 'configured', 'Troca já iniciada')
+  try {
+    const {group, api, identity} = data
+    const {A, B, policy, alice, bob} = exchange(group, data.options)
+    data.options = null
+    data.record = bindTranscript(identity,{...group,A,B,version:2})
+    data.policy = policy
+    data.status = 'exchanged'
+    const [ak, bk] = await Promise.all([
+      deriveDirectionalKeys(alice.secret, data.record, 'A', api),
+      deriveDirectionalKeys(bob.secret, data.record, 'B', api)
+    ])
+    requireValue(data.status === 'exchanged', 'Sessão encerrada durante a troca')
+    data.alice = {...alice, keys:ak}
+    data.bob = {...bob, keys:bk}
+    data.status = 'ready'
+    return session
+  } catch (error) {
+    if (data.status !== 'closed') data.status = 'error'
+    throw error
+  }
+}
+
+async function createSession(group, options) {
+  return establish(configureSession(group, options))
+}
+
+function publicSnapshot(session) {
+  const {record, group, policy, packets, status} = state(session)
+  requireValue(record, 'Transcrição indisponível')
+  const {id, p, g, n, A, B, saltHex} = record
+  return structuredClone({version:record.version, id, groupId:group.id, p, g, n, A, B, saltHex, policy,
+    status, packets:packets.map(packet => validatePacket(record, packet))})
+}
+
+function exportPublicSession(session) {
+  return JSON.stringify(publicSnapshot(session), (_, v) => typeof v === 'bigint' ? v.toString() : v)
+}
+
+function observe(session, role) {
+  const data = state(session)
+  ready(data)
+  requireValue(role === 'A' || role === 'B', 'Papel inválido')
+  const actor = role === 'A' ? data.alice : data.bob
+  return structuredClone({exponent:actor.exponent, secret:actor.secret, degenerate:actor.secret === 1n,
+    messages:actor.messages, keys:directions.map(direction => ({
+      direction, id:session.id + '/' + direction, derived:!!actor.keys[direction]}))})
+}
+
+function reserve(data) {
+  ready(data)
+  requireValue(data.reserved < 20, 'Limite de 20 mensagens')
+  data.reserved++
+}
+
+// A reserva também bloqueia duas entregas concorrentes da mesma sequência.
+async function deliver(data, packet) {
+  const copy = validatePacket(data.record, packet)
+  const token = copy.direction + '/' + copy.seqDec
+  requireValue(!data.received.has(token), 'Sequência duplicada')
+  data.received.add(token)
+  try {
+    const recipient = copy.direction === 'A>B' ? data.bob : data.alice
+    const text = await decryptPacket(data.record, recipient.keys, copy, data.api)
+    ready(data)
+    recipient.messages.push({direction:copy.direction, seqDec:copy.seqDec, text})
+    data.packets.push(copy)
+    return text
+  } catch (error) {
+    data.received.delete(token)
+    throw error
+  }
+}
+
+async function receiveMessage(session, packet) {
+  const data = state(session)
+  reserve(data)
+  try { return await deliver(data, packet) }
+  catch (error) { data.reserved--; throw error }
+}
+
+async function sendMessage(session, direction, text) {
+  const data = state(session)
+  reserve(data)
+  try {
+    const sender = direction === 'A>B' ? data.alice : data.bob
+    const packet = await encryptPacket(data.record, sender.keys, direction, text, data.api)
+    ready(data)
+    const received = await deliver(data, packet)
+    sender.messages.push({direction, seqDec:packet.seqDec, text})
+    return {packet, received}
+  } catch (error) { data.reserved--; throw error }
+}
+
+function closeSession(session) {
+  const data = state(session)
+  data.status = 'closed'
+  data.options = data.alice = data.bob = null
+}
+
+return {demoExponents,exchange,configureSession,establish,createSession,publicSnapshot,exportPublicSession,observe,receiveMessage,sendMessage,closeSession};
+})();
+const module0 = (() => {
+const {laboratory} = module1;
+const {logarithm,cycles,precompute} = module8;
+const {presets} = module3;
+const {createSession, exchange, demoExponents, sendMessage, publicSnapshot, observe, closeSession} = module10;
+const $ = id => document.getElementById(id)
+const d = exchange(presets.D1,demoExponents.D1)
+const state = {chapter:0,mode:'Apresentação',session:null,draft:'Álgebra 🔐',direction:'A>B',publicView:false,sending:false,own:false,second:null}
+const json = x => JSON.stringify(x,(_,v) => typeof v === 'bigint' ? String(v) : v,2)
+function communication(){
+  const record = state.session && publicSnapshot(state.session)
+  if(state.publicView){
+    $('content').innerHTML='<div class="box"><h2>Registro público de Eva</h2><pre id="record"></pre><button id="back">Voltar ao observador</button></div>'
+    $('record').textContent = record ? json(record) : 'Aguardando sessão X.'
+    $('back').onclick=()=>{state.publicView=false;render()}
+    return
+  }
+  const lab = state.mode==='Laboratório'
+  const direction = lab ? state.direction : 'A>B'
+  const forward = direction==='A>B'
+  const from = forward ? 'Alice' : 'Bob'
+  const to = forward ? 'Bob' : 'Alice'
+  const packet = record?.packets.filter(p=>p.direction===direction).at(-1)
+  const incoming = state.session && observe(state.session,forward?'B':'A').messages.filter(m=>m.direction===direction).at(-1)
+  $('content').innerHTML=`<article class="box"><div class="row spread"><h2>A troca à mão</h2><span class="muted">D1 · p = 23 · g = 5 · n = 22</span></div><div class="grid">
+  <div class="cell"><span class="label">Alice · privado</span><div class="formula">a = ${d.alice.exponent}<br>${d.B}<sup>6</sup> mod 23 = ${d.alice.secret}</div></div>
+  <div class="cell channel"><span class="label">Canal público</span><div class="formula">A = 5<sup>6</sup> mod 23 = ${d.A} →<br>B = 5<sup>15</sup> mod 23 = ${d.B} ←</div></div>
+  <div class="cell bob"><span class="label">Bob · privado</span><div class="formula">b = ${d.bob.exponent}<br>${d.A}<sup>15</sup> mod 23 = ${d.bob.secret}</div></div></div></article>
+  <article class="box"><div class="row spread"><h2>Uma mensagem em X</h2><button id="public">Visão pública de Eva</button></div><div class="grid"><div class="cell"><label class="label" for="draft">${from} · mensagem</label><input type="text" id="draft" maxlength="4096"></div><div class="cell channel"><span class="label">Canal · cifra e tag</span><code id="cipher"></code></div><div class="cell bob"><span class="label">${to} · texto recebido</span><div class="message" id="received"></div></div></div><button class="primary action" id="send">Enviar para ${to} →</button> ${lab?'<button id="direction">Inverter direção</button> <button id="renew">Nova sessão X</button>':''}
+  ${record?'<details><summary>Transcrição e chaves direcionais</summary><pre id="protocol"></pre></details>':''}</article>`
+  $('draft').value=state.draft
+  $('draft').oninput=e=>{state.draft=e.target.value}
+  $('cipher').textContent=packet?.ciphertextTagHex ?? 'Aguardando envio'
+  $('received').textContent=incoming?.text ?? 'Aguardando envio'
+  $('public').onclick=()=>{state.publicView=true;render()}
+  if(record){
+    const meta=observe(state.session,'A').keys
+    $('protocol').textContent='DHM → HKDF-SHA-256 v'+record.version+' → AES-128-GCM\n'+
+      'A = '+record.A+' · B = '+record.B+'\nSalt = '+record.saltHex+'\n'+
+      meta.map(k=>k.direction+' · '+k.id+' · derivada').join('\n')+
+      (packet?'\nSequência = '+packet.seqDec+' · nonce = '+packet.nonceHex+' · tag = '+packet.ciphertextTagHex.slice(-32):'')
+  }
+  if(lab){
+    $('direction').onclick=()=>{state.direction=forward?'B>A':'A>B';render()}
+    $('renew').disabled=state.sending
+    $('renew').onclick=async()=>{
+      if(state.sending || openingX)return
+      if(record?.packets.length && !confirm('Encerrar a sessão X atual e iniciar outra?'))return
+      if(state.session)closeSession(state.session)
+      state.session=null
+      $('session').textContent='Sessão X'
+      try{await getX();$('session').textContent='Sessão X · '+state.session.id.slice(0,8);render()}
+      catch(err){render();$('notice').textContent=err.message}
+    }
+  }
+  $('draft').onkeydown=e=>{if(e.key==='Enter')$('send').click()}
+  $('send').disabled=state.sending
+  $('send').onclick=async e=>{
+    if(state.sending)return
+    const text=state.draft
+    state.sending=true
+    e.target.disabled=true
+    try{
+      if(!globalThis.crypto?.subtle)throw Error('Web Crypto indisponível. Abra em http://127.0.0.1:8000/src/index.html.')
+      await getX()
+      const {received}=await sendMessage(state.session,direction,text)
+      if(observe(state.session,forward?'B':'A').messages.at(-1).text!==received)throw Error('Recebimento divergente')
+      $('session').textContent='Sessão X · '+state.session.id.slice(0,8)
+      state.sending=false
+      render()
+    }catch(err){state.sending=false;render();$('notice').textContent=err.message}
+  }
+}
+const chapters=['Comunicação','Logaritmo discreto','Parâmetros','Pré-computação','Autenticação']
+const titles=['O segredo compartilhado','Encontrar o expoente','O tamanho do subgrupo','Uma tabela, cinco alvos','Quem está do outro lado?']
+const intros=['Como Alice e Bob chegam ao mesmo número por um canal público?',
+  'Quanto trabalho custa resolver 5ˣ ≡ 17 (mod 23)?','Como a base e a escolha dos expoentes mudam a busca?',
+  'Quanto trabalho pode ser aproveitado quando a base e o grupo se repetem?',
+  'Que cálculo provou o nome do interlocutor?']
+let openingX
+async function getX(){
+  if(state.session)return state.session
+  if(!globalThis.crypto?.subtle)throw Error('Mensageria indisponível. Abra em localhost com Web Crypto.')
+  openingX ??=createSession(presets.X)
+  try{
+    state.session=await openingX
+    $('session').textContent='Sessão X · '+state.session.id.slice(0,8)
+    return state.session
+  }finally{openingX=null}
+}
+function table(head,rows){
+  const tbl=document.createElement('table')
+  const tr=tbl.createTHead().insertRow()
+  for(const h of head){const th=document.createElement('th');th.scope='col';th.textContent=h;tr.append(th)}
+  const body=tbl.createTBody()
+  for(const row of rows){const r=body.insertRow();for(const v of row)r.insertCell().textContent=String(v ?? '—')}
+  return tbl
+}
+function dlp(){
+  const r=logarithm()
+  $('content').innerHTML=`<article class="box"><h2>Dois caminhos até x</h2><div class="grid"><div class="cell"><span class="label">Busca incremental</span><div class="formula">${r.mul} multiplicações</div><p>${r.compare} comparações, desde 5⁰.</p></div>
+  <div class="cell channel"><span class="label">Baby-step giant-step</span><div class="formula">${r.P} + ${r.Q} multiplicações</div><p>Preparo com ${r.inverse} inversão. Consulta com ${r.lookups} acessos.</p></div>
+  <div class="cell bob"><span class="label">Colisão</span><div class="formula">i = ${r.hit.i}, j = ${r.hit.j}</div><p>Resíduo comum ${r.hit.value}. Passo m = ${r.m}.</p></div></div>
+  <div class="note formula">x = ${r.hit.i} × ${r.m} + ${r.hit.j} = ${r.x} &nbsp; · &nbsp; 5<sup>${r.x}</sup> mod 23 = ${r.value}</div>
+  <details><summary>Inspecionar a tabela de potências</summary><div id="baby"></div></details></article><p class="box">Em uma troca, conhecer o expoente de Alice permitiria elevar o valor público de Bob a esse expoente e obter o segredo.</p>`
+  $('baby').append(table(['j','5ʲ mod 23'],r.babies.map(v=>[v.j,v.value])))
+}
+function parameters(){
+  const {group,elements,next}=cycles(state.own)
+  const other=cycles(!state.own)
+  const full=presets.X,weak=presets['X-fraco']
+  $('content').innerHTML=`<article class="box"><div class="row spread"><h2>Potências em módulo 13</h2><button id="cycle">Trocar para g = ${state.own?2:3}</button></div>
+  <div class="formula">g = ${group.g} &nbsp; · &nbsp; ordem = ${group.n}</div>
+  <div class="wheel">${elements.map(x=>'<b>'+x+'</b>').join('<i>→</i>')} <i>↺ ${next}</i></div><p class="muted">Para g = ${other.group.g}, o ciclo tem ordem ${other.order} · ${other.elements.join(' → ')} ↺ ${other.next}</p></article>
+  <article class="box"><h2>Um primo, dois grupos</h2><div id="groups"></div>
+  <p class="note">Razão entre ordens = ${(Number(full.n)/Number(weak.n)).toLocaleString('pt-BR',{maximumFractionDigits:5})}. Essa razão descreve os domínios. O laboratório mede o custo de cada algoritmo separadamente.</p></article>
+  <details open><summary>Política de expoentes em X</summary><p>Alice pode sortear de 1 a 255 ou de 1 a 524.368. Bob sorteia de 1 a 524.368 nas duas políticas.</p></details>`
+  $('groups').append(table(['Grupo','Primo p','Base g','Ordem n'],[full,weak].map(g=>[g.id,...[g.p,g.g,g.n].map(x=>x.toLocaleString('pt-BR'))])))
+  $('cycle').onclick=()=>{state.own=!state.own;parameters()}
+}
+function amortized(){
+  const r=precompute()
+  $('content').innerHTML=`<article class="box"><h2>Custos em multiplicações modulares</h2><p class="muted">Exercício D1 · cinco alvos fixos · medição local</p><div class="scroll" id="cost"></div>
+  <p class="note formula">${r.cold} − ${r.shared} = (5 − 1) × ${r.P} = ${r.saved}</p></article><p class="box">A coluna Q conta as multiplicações da consulta individual. Cada preparo também requer uma inversão. A identidade vale para operações, enquanto os tempos dependem do ambiente.</p>`
+  $('cost').append(table(['N','Alvo','Preparo independente','Preparo reutilizado','Q por estratégia','Total independente','Total reutilizado'],r.rows))
+}
+let secondOpening
+async function auth(){
+  $('content').innerHTML='<article class="box"><h2 id="auth-title">Duas trocas independentes em X</h2><div id="identities">Calculando os estados dos participantes…</div></article><p class="note">Uma assinatura sobre a transcrição, verificada com uma chave pública cuja identidade já foi confirmada, pode vincular os participantes à troca.</p>'
+  try{
+    const first=await getX()
+    secondOpening ??=createSession(presets.X)
+    state.second=await secondOpening
+    if(state.chapter!==4)return
+    const rows=[[first,'Alice','Bob'],[state.second,'Clara','Davi']].map(([s,a,b])=>{
+      const left=observe(s,'A'),right=observe(s,'B')
+      return [s.id.slice(0,8),a+' · '+left.secret,b+' · '+right.secret,left.secret===right.secret?'Sim':'Divergência','Nenhuma']
+    })
+    $('identities').replaceChildren(table(['Sessão','Iniciador e segredo','Respondente e segredo','Segredos iguais','Identidade verificada'],rows))
+    $('session').textContent='Sessão X · '+first.id.slice(0,8)
+  }catch(err){
+    secondOpening=null
+    if(state.chapter!==4)return
+    const examples=[['Alice','Bob',demoExponents.D1],['Clara','Davi',{a:3n,b:7n}]]
+    const rows=examples.map(([a,b,options])=>{
+      const x=exchange(presets.D1,options)
+      return [a+' · '+x.alice.secret,b+' · '+x.bob.secret,x.alice.secret===x.bob.secret?'Sim':'Divergência','Nenhuma']
+    })
+    $('auth-title').textContent='Duas trocas matemáticas em D1'
+    $('identities').textContent='Alternativa matemática D1 · expoentes de demonstração. '+err.message
+    $('identities').append(table(['Iniciador e segredo','Respondente e segredo','Segredos iguais','Identidade verificada'],rows))
+  }
+}
+const views=[communication,dlp,parameters,amortized,auth]
+function render(){
+  $('time').textContent=[75,75,55,55,40][state.chapter]+' s'
+  $('notice').textContent=''
+  $('chapter').textContent='Capítulo '+(state.chapter+1)+' de 5 · '+chapters[state.chapter]
+  $('title').textContent=titles[state.chapter]
+  $('intro').textContent=intros[state.chapter]
+  $('nav').replaceChildren(...chapters.map((label,i)=>{
+    const b=document.createElement('button')
+    b.innerHTML='<small>0'+(i+1)+'</small>'+label
+    if(state.chapter===i)b.setAttribute('aria-current','step')
+    b.onclick=()=>{state.chapter=i;state.publicView=false;render()}
+    return b
+  }))
+  $('next').textContent=state.chapter===4?'Voltar à comunicação':'Próximo · '+chapters[state.chapter+1]+' →'
+  $('next').onclick=()=>{state.chapter=(state.chapter+1)%5;state.publicView=false;render()}
+  views[state.chapter]()
+  renderLab()
+}
+const showLaboratory=laboratory(table)
+function renderLab(){showLaboratory(state.mode==='Laboratório' && !state.publicView)}
+$('mode').onchange=e=>{state.mode=e.target.value;render()}
+render()
+
+return {};
+})();
+})();
+document.currentScript?.remove();</script></body></html>
