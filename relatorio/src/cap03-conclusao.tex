@@ -1,2 +1,12 @@
 \chapter{Conclusão}
 \label{cap:conclusão}
+
+Neste trabalho, nós estudamos de maneira teórica e computacional o algoritmo de Diffie-Hellman-Merkle para a troca segura de chaves entre dois usuários. As ideias que Diffie e Hellman trouxeram no seu artigo de 1976, e que Merkle desenvolveu de maneira independente, formaram as bases para a Criptografia Moderna, e permitiram o desenvolvimento de outros métodos criptográficos, como a variação da troca de chaves de Diffie-Hellman em curvas elípticas, e o próprio método RSA.
+
+O método da troca de chaves permitiu que a comunicação criptográfica acontecesse de forma segura e rápida em uma época na qual novos meios de comunicação estavam sendo criados e propagados. A ideia matemática por trás do problema é muito simples, mas a dificuldade envolvida em resolver o Problema do Logaritmo Discreto no caso geral é algo impressionante (de fato, problemas aparentemente simples podem ser muito complicados).
+
+Por sua vez, nós também vimos que, para que a aplicação da troca de chaves seja segura, não basta apenas escolher um bom grupo: os elementos que serão utilizados na troca de chaves também precisam ser bem escolhidos, pois há algoritmos que, embora não tentem resolver o logaritmo no caso geral, conseguem ser muito eficientes para grupos e elementos com propriedades específicas.
+
+Finalmente, também é verdade que o Método de Diffie-Hellman-Merkle não foi importante apenas para a época em que foi desenvolvido, mas é importante ainda hoje, em que vários sistemas o utilizam em combinação com outros métodos (como a assinatura digital) para o estabelecimento de uma comunicação criptográfica segura.
+
+Em futuros estudos, podem ser exploradas as variantes modernas do Método de Diffie-Hellman-Merkle, bem como o problema $CDH \implies PLD$ (nós não introduzimos esta notação anteriormente, mas ela significa: ``se o Problema Computacional de Diffie-Hellman pode ser resolvido eficientemente, então o Problema do Logaritmo Discreto também pode ser resolvido eficientemente''), problema este que está em aberto no caso geral até os dias de hoje.

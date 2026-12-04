@@ -5,9 +5,9 @@ Neste capítulo, nós desenvolveremos a teoria matemática por trás da Troca de
 
 \section{Conceitos Matemáticos Fundamentais}
 
-O método da troca de chaves desenvolvido por Diffie e por Hellman, assim como quase todo método criptográfico, é baseado na Teoria dos Números que, por sua vez, utiliza vários conceitos de Álgebra Abstrata. Especificamente, os dois autores baseiam-se no Problema do Logaritmo Discreto, que se localiza ``no espaço'' dos corpos finitos da forma $(\mathbb{Z}/p\mathbb{Z})^\times$, onde $p$ é um número primo.
+O método da troca de chaves desenvolvido por Diffie e por Hellman, assim como quase todo método criptográfico, é baseado na Teoria dos Números que, por sua vez, utiliza vários conceitos de Álgebra Abstrata. Especificamente, os dois autores baseiam-se no Problema do Logaritmo Discreto, cuja dificuldade advém de propriedades dos grupos multiplicativos da forma $(\mathbb{Z}/p\mathbb{Z})^\times$, onde $p$ é um número primo.
 
-Antes, porém, de chegar ao conceito de corpo, vamos passar por alguns conceitos anteriores da Álgebra, que facilitarão a nossa linguagem. Esta seção inteira está baseada em \cite{castro_algebra_criptografia}.
+Para chegarmos à teoria deste problema propriamente dita, nós vamos passar por vários conceitos importantes da Álgebra (incluindo grupos, anéis e corpos), que facilitarão a nossa linguagem. Esta seção inteira está baseada em \cite{castro_algebra_criptografia}.
 
 \begin{Definition}[Operação Binária]
 	Seja $S$ um conjunto não-vazio qualquer. Uma \textbf{operação binária} (ou simplesmente \textbf{operação}) é uma função $*:S\times S\to S$ tal que $*(a, b) = a * b$.
@@ -73,9 +73,9 @@ Chegamos, assim, às definições que efetivamente utilizaremos para construir a
 	Seja $(K, +, \cdot)$ um anel. Se $\mathcal{U}(K) = K\textbackslash\{0\}$, dizemos que $K$ é um \textbf{corpo}.
 \end{Definition}
 
-Se um certo corpo $K$ possuir um número finito de elementos, dizemos que $K$ é um \textbf{corpo finito}. A Troca de Chaves de Diffie-Hellman utiliza o corpo $\mathbb{Z}_{p}$, onde $p$ é um número primo.
+Se um certo corpo $K$ possuir um número finito de elementos, dizemos que $K$ é um \textbf{corpo finito}. A Troca de Chaves de Diffie-Hellman utiliza o corpo $\mathbb{Z}_{p}$, onde $p$ é um número primo (na prática, as operações ocorrem no grupo multiplicativo $\mathbb{Z}_{p}^\times$, que definiremos posteriormente, mas enxergar $\mathbb{Z}_{p}$ como um corpo ajuda a desenvolver a teoria).
 
-No entanto, quem é $\mathbb{Z}_p$ (ou, em outra notação, $\mathbb{Z}/p\mathbb{Z}$)? Vamos agora construir este corpo, no qual nós realizaremos as operações do método. Nesta construção, trabalharemos com anéis comutativos nos quais, por hipótese, $0\neq 1$.
+No entanto, quem é $\mathbb{Z}_p$ (ou, em outra notação, $\mathbb{Z}/p\mathbb{Z}$)? Vamos agora construir este corpo, que nos ajudará a desenvolver a teoria do método. Nesta construção, trabalharemos com anéis comutativos nos quais, por hipótese, $0\neq 1$.
 
 \begin{Definition}[Congruência Módulo $n$]
 	Sejam $a,b\in\mathbb{Z}$ e $n$ um inteiro positivo. Dizemos que $a$ é \textbf{congruente a $b$ módulo $n$} se $n$ divide $a-b$. Denotamos isto por
@@ -102,7 +102,7 @@ e
 \overline{a}\cdot\overline{b}=\overline{ab}.
 \]
 
-Pode-se verificar que estas operações estão bem definidas, isto é, independem da escolha dos representantes das classes de equivalência, e que, munido destas operações, $\mathbb{Z}_n$ é um anel comutativo. Entretanto, $\mathbb{Z}_n$ não necessariamente é um corpo. Para que o seja, é necessário que todo elemento distinto de $\overline{0}$ possua um inverso multiplicativo. Assim sendo, vamos enunciar e demonstrar uma condição necessária e suficiente para que $\mathbb{Z}_{n}$ seja um corpo.
+É possível verificar (embora nós não o faremos aqui) que estas operações estão bem definidas, isto é, independem da escolha dos representantes das classes de equivalência, e que, munido destas operações, $\mathbb{Z}_n$ é um anel comutativo. Entretanto, $\mathbb{Z}_n$ não necessariamente é um corpo. Para que o seja, é necessário que todo elemento distinto de $\overline{0}$ possua um inverso multiplicativo. Assim sendo, vamos enunciar e demonstrar uma condição necessária e suficiente para que $\mathbb{Z}_{n}$ seja um corpo.
 
 \begin{Theorem}
 	Seja $n > 1$ um número inteiro. O anel $\mathbb{Z}_n$ é um corpo se, e somente se, $n$ é primo.
@@ -139,17 +139,15 @@ Dado um número primo $p$, o conjunto dos elementos não-nulos de $\mathbb{Z}_p$
 =\mathcal{U}(\mathbb{Z}_p)
 =\mathbb{Z}_p\setminus\{\overline{0}\},
 \]
-é um grupo abeliano com relação à multiplicação, constituído por $p-1$ elementos. É neste grupo multiplicativo, e não propriamente no corpo inteiro, que realizaremos as operações da troca de chaves.
+é um grupo abeliano com relação à multiplicação, constituído por $p-1$ elementos. É neste grupo que nós realizaremos as operações da troca de chaves. Por conveniência, nós omitiremos de agora em diante as barras que denotam as classes de equivalência sempre que não houver ambiguidade.
 
-Por conveniência, omitiremos daqui em diante as barras que denotam as classes de equivalência sempre que não houver ambiguidade.
-
-Uma propriedade particularmente interessante do grupo $\mathbb{Z}_p^\times$ é que todos os seus elementos podem ser obtidos a partir das potências de um único elemento. Para entendermos melhor esta propriedade, vamos introduzir algumas definições.
+Uma propriedade particularmente interessante do grupo $\mathbb{Z}_p^\times$ é que todos os seus elementos podem ser obtidos a partir das potências de um único elemento (ou, em outras palavras, $\mathbb{Z}_p^\times$ é um grupo cíclico, como demonstraremos em breve). Antes de demonstrarmos isto, porém, vamos introduzir algumas definições necessárias (inclusive a definição de grupo cíclico).
 
 \begin{Definition}[Subgrupo]
 	Seja $(G,\cdot)$ um grupo. Um subconjunto não-vazio $H\subseteq G$ é dito um \textbf{subgrupo} de $G$ se, munido da operação de $G$ restrita a $H$, também for um grupo.
 \end{Definition}
 
-Dado um elemento $g\in G$, o conjunto
+Se $H$ é um subgrupo de $G$, nós podemos utilizar a notação $H\leq G$ (muito embora nós não a utilizaremos neste texto). Dado um elemento $g\in G$, o conjunto
 
 \[
 \langle g\rangle=\{g^k\mid k\in\mathbb{Z}\}
@@ -188,9 +186,7 @@ Não demonstraremos aqui o Teorema de Lagrange, mas faremos uso desta consequên
 	Neste caso, dizemos que $g$ é um \textbf{gerador} de $G$.
 \end{Definition}
 
-Observe que, se $G$ é um grupo finito de ordem $n$, então um elemento $g$ é gerador de $G$ se, e somente se, $\operatorname{ord}(g)=n$.
-
-Podemos agora enunciar um resultado que será particularmente importante para o que faremos a seguir.
+Observe que, se $G$ é um grupo finito de ordem $n$, então um elemento $g$ é gerador de $G$ se, e somente se, $\operatorname{ord}(g)=n$. Assim sendo, nós podemos demonstrar que o grupo $\mathbb{Z}_p^\times$ é cíclico (resultado este que será importante para nós no futuro). 
 
 \begin{Theorem}
 	Seja $p$ um número primo. O grupo multiplicativo $\mathbb{Z}_p^\times$ é cíclico.
@@ -246,7 +242,7 @@ Podemos agora enunciar um resultado que será particularmente importante para o 
 	\hfill$\square$
 \end{Proof}
 
-A um gerador do grupo $\mathbb{Z}_p^\times$ também damos o nome de \textbf{raiz primitiva módulo $p$}. Assim sendo, dado um primo $p$ e uma raiz primitiva $g$ módulo $p$, todo elemento não-nulo de $\mathbb{Z}_p$ pode ser escrito, de maneira única, como uma potência $g^x$, com $0\leq x<p-1$. A questão de como determinar este expoente $x$ é precisamente o que nos conduzirá ao Problema do Logaritmo Discreto.
+A um gerador do grupo $\mathbb{Z}_p^\times$ nós também podemos chamar de \textbf{raiz primitiva módulo $p$}. Assim sendo, dado um primo $p$ e uma raiz primitiva $g$ módulo $p$, todo elemento não-nulo de $\mathbb{Z}_p$ pode ser escrito, de maneira única, como uma potência $g^x$, com $0\leq x < p-1$. A questão de como determinar este expoente $x$ é precisamente o que nos conduzirá ao Problema do Logaritmo Discreto.
 
 
 \section{A Troca de Chaves de Diffie-Hellman-Merkle}
@@ -304,12 +300,12 @@ Por sua vez, um sistema público de distribuição de chaves é um método para 
 
 \subsection{O Problema do Logaritmo Discreto}
 
-Seja $G=\langle g\rangle$ um grupo cíclico de ordem $n$. Como vimos anteriormente, todo elemento $h\in G$ pode ser escrito na forma $h=g^x$, para algum inteiro $x$. Uma vez que $g^n = 1$, é interessante observar que, se $g^x = h$, então
+Seja $G=\langle g\rangle$ um grupo cíclico de ordem $n$. Como nós vimos anteriormente, todo elemento $h\in G$ pode ser escrito na forma $h=g^x$, para algum inteiro $x$. Uma vez que $g^n = 1$, é interessante observar que, se $g^x = h$, então
 
 \[
 g^{x+kn} = g^x(g^n)^k = g^x = h
 \]
-para todo $k\in\mathbb{Z}$. Assim, não há um único inteiro $x$ que satisfaça a igualdade, mas uma única classe de equivalência módulo $n$.
+para todo $k\in\mathbb{Z}$. Assim, há infinitos valores para $x\in\mathbb{Z}$ que satisfazem a igualdade, mas todos eles pertencem a uma única classe de equivalência módulo $n$.
 
 De fato, se $g^x = g^y$, então
 
@@ -327,7 +323,7 @@ de onde, pela definição da ordem de $g$, segue que $n\mid x-y$, ou seja, $x\eq
 	e denotamos esta classe por $\log_g h$.
 \end{Definition}
 
-A aplicação
+Por sua vez, a aplicação
 
 \[
 \begin{aligned}
@@ -359,17 +355,17 @@ No caso particular do grupo multiplicativo $\mathbb{Z}_p^\times$, este problema 
 g^x\equiv h\pmod p.
 \]
 
-Apesar da semelhança com o logaritmo usual, não podemos simplesmente tomar o logaritmo de ambos os membros desta congruência e isolar $x$. Isto porque estamos trabalhando com potências módulo $p$, cujo comportamento é bastante distinto daquele das potências no conjunto dos números reais.
+Apesar da semelhança com o logaritmo usual, nós não podemos simplesmente tomar o logaritmo de ambos os membros desta congruência e isolar $x$. Isto porque estamos trabalhando com potências módulo $p$, cujo comportamento é bastante distinto daquele das potências no conjunto dos números reais.
 
 Por outro lado, calcular $g^x$ a partir de $x$ é uma tarefa relativamente simples. Para entendermos isto, considere a representação binária de um inteiro positivo $x$:
 
 \[
-x=\varepsilon_0+\varepsilon_1 2+\cdots+
-\varepsilon_\ell 2^\ell,
+x = \varepsilon_0 + \varepsilon_1\cdot 2 + \cdots +
+\varepsilon_\ell\cdot 2^\ell,
 \]
-onde $\varepsilon_i\in\{0,1\}$ e $\ell=\lfloor\log_2 x\rfloor$.
+onde $\varepsilon_i\in\{0,1\}$ e $\ell = \lfloor\log_2 x\rfloor$.
 
-Temos, então,
+Nós temos, então,
 
 \[
 g^x = \prod_{i=0}^{\ell}
@@ -382,9 +378,9 @@ g,\quad g^2,\quad (g^2)^2,\quad (g^4)^2,\quad\ldots
 \]
 e multiplicar aquelas correspondentes aos índices $i$ para os quais $\varepsilon_i=1$.
 
-Este método, conhecido como \textbf{exponenciação rápida}, permite calcular $g^x$ utilizando $O(\log x)$ operações de grupo. No caso de $\mathbb{Z}_p^\times$, podemos ainda reduzir o resultado módulo $p$ após cada multiplicação, evitando trabalhar com inteiros demasiadamente grandes.
+Este método, conhecido como \textbf{exponenciação rápida}, nos permite calcular $g^x$ utilizando $O(\log x)$ operações de grupo. No caso de $\mathbb{Z}_p^\times$, podemos ainda reduzir o resultado módulo $p$ após cada multiplicação, evitando trabalhar com inteiros demasiadamente grandes.
 
-Contudo, para a operação inversa, não se conhece, em geral, um algoritmo clássico de eficiência comparável para os grupos adequadamente escolhidos para fins criptográficos.
+No entanto, para o cálculo do logaritmo, não se conhece, em geral, um algoritmo clássico de eficiência comparável para os grupos adequadamente escolhidos para fins criptográficos.
 
 Esta diferença entre a dificuldade de calcular uma função e a de calcular a sua inversa é o que torna interessante o uso da exponenciação modular na criptografia. É importante ressaltar, porém, que a dificuldade do logaritmo discreto não é uma propriedade de todo grupo cíclico, como veremos posteriormente \cite{hoffstein2014introduction}.
 
@@ -452,13 +448,13 @@ Nós podemos perceber que, apesar de Alice não conhecer $b$ e de Bob não conhe
 	\hfill$\square$
 \end{Proof}
 
-Denotaremos por $S$ este valor comum, isto é,
+Como $S_A = S_B$, nós denotaremos por $S$ este valor comum, ou seja,
 
 \[
 S=g^{ab}\bmod p.
 \]
 
-Podemos representar esquematicamente a troca de informações entre Alice e Bob da seguinte forma:
+Neste caso, $S$ é a chave secreta comum de Alice e de Bob. Alice não conhece o valor de $b$ e Bob não conhece o valor de $a$, mas ambos chegam a uma mesma chave secreta que lhes permite estabelecer uma forma de comunicação segura (segurança esta que está atrelada à dificuldade da resolução do Problema do Logaritmo Discreto, e cujas limitações nós exploraremos mais adiante). Podemos representar esquematicamente a troca de informações entre Alice e Bob da seguinte forma:
 
 \begin{figure}[H]
 	\centering
@@ -526,7 +522,7 @@ Evidentemente, os parâmetros utilizados neste exemplo são muito pequenos para 
 
 \subsection{O Problema de Diffie-Hellman-Merkle}
 
-Até agora, nós nos preocupamos em demonstrar que Alice e Bob conseguem estabelecer um segredo em comum. Resta saber por que uma terceira pessoa, que tenha observado toda a comunicação, não poderia obter este mesmo valor. Chamaremos esta terceira pessoa de Eva. Ao observar a comunicação entre Alice e Bob, Eva tem acesso aos valores
+Até agora, nós nos preocupamos em demonstrar que Alice e Bob conseguem estabelecer um segredo em comum. Resta saber o motivo pelo qual uma terceira pessoa, que tenha observado toda a comunicação, não poderia obter este mesmo valor. Chamaremos esta terceira pessoa de Eva. Ao observar a comunicação entre Alice e Bob, Eva tem acesso aos valores
 
 \[
 p,\quad g,\quad A=g^a\bmod p
@@ -594,9 +590,9 @@ A este método nós damos o nome de \textbf{busca exaustiva}. Observe que não p
 
 No pior dos casos, será necessário percorrer todos os $n$ elementos de $G$. Portanto, o número de operações de grupo realizadas é $O(n)$. Por outro lado, como nós vimos anteriormente, o cálculo de uma potência $g^x$, com $0\leq x<n$, pode ser realizado utilizando $O(\log n)$ operações de grupo.
 
-Para entendermos a diferença entre estes dois custos computacionais, seja $\ell=\lfloor\log_2 n\rfloor+1$ o número de bits necessários para representar $n$. Enquanto o custo da exponenciação rápida cresce linearmente em função de $\ell$, o custo da busca exaustiva cresce exponencialmente.
+Para entendermos a diferença entre estes dois custos computacionais, seja $\ell=\lfloor\log_2 n\rfloor+1$ o número de bits necessários para representar $n$. Enquanto o custo da exponenciação rápida cresce linearmente em função de $\ell$, o custo da busca exaustiva cresce exponencialmente. Assim sendo, para valores muito grandes de $n$, é computacionalmente inviável utilizar uma busca exaustiva para resolver o Problema do Logaritmo Discreto. 
 
-Entretanto, a busca exaustiva não é a única maneira de resolver o Problema do Logaritmo Discreto. Vejamos um método que permite reduzir consideravelmente o número de operações necessárias.
+No entanto, a busca exaustiva não é a única maneira de resolver este problema. Vejamos um método que permite reduzir consideravelmente o número de operações necessárias.
 
 \begin{Proposition}[Baby-step Giant-step]
 	Seja $G=\langle g\rangle$ um grupo cíclico finito de ordem $n$. É possível resolver o Problema do Logaritmo Discreto em $G$ utilizando $O(\sqrt{n})$ operações de grupo e armazenando $O(\sqrt{n})$ elementos do grupo.
@@ -670,11 +666,11 @@ Podemos resumir os custos computacionais dos métodos estudados na seguinte tabe
 	\label{tab:complexidade-dhm}
 \end{table}
 
-É interessante perceber que, embora o Baby-step Giant-step reduza consideravelmente o custo da busca exaustiva, seu custo ainda cresce exponencialmente em função do número de bits de $n$. De fato, para uma ordem $n$ de aproximadamente $2^{256}$, a ordem de grandeza de $\sqrt{n}$ é $2^{128}$, enquanto a exponenciação rápida necessita de apenas algumas centenas de operações de grupo.
+Nós podemos perceber que, embora o Baby-step Giant-step reduz consideravelmente o custo da busca exaustiva, seu custo ainda cresce exponencialmente em função do número de bits de $n$. De fato, para uma ordem $n$ de aproximadamente $2^{256}$, a ordem de grandeza de $\sqrt{n}$ é $2^{128}$, enquanto a exponenciação rápida necessita de apenas algumas centenas de operações de grupo.
 
-Cabe ressaltar que nós estamos contando operações sobre um grupo, e não operações elementares sobre bits. Além disso, a consulta à tabela do Baby-step Giant-step também possui um custo, que depende da estrutura de dados utilizada. Ainda assim, esta comparação nos permite entender a vantagem computacional que Alice e Bob possuem em relação a Eva diante dos algoritmos considerados: enquanto os primeiros precisam apenas calcular potências, Eva, se recorrer ao logaritmo discreto para obter o segredo, deverá realizar uma tarefa potencialmente muito mais custosa.
+Desta forma, nós podemos compreender a vantagem computacional que Alice e Bob possuem em relação a Eva diante dos algoritmos considerados: enquanto os dois primeiros precisam apenas calcular potências, Eva, se recorrer ao logaritmo discreto para tentar obter o segredo, deverá realizar uma tarefa potencialmente muito mais custosa.
 
-Naturalmente, o custo de um algoritmo conhecido não constitui uma demonstração de que não exista outro algoritmo mais eficiente. É necessário, portanto, investigar as propriedades do grupo utilizado e os métodos que podem explorar estas propriedades.
+Naturalmente, o custo de um algoritmo conhecido não constitui uma demonstração de que não exista outro algoritmo mais eficiente (pode até ser que exista e a humanidade apenas não o conhece; ou mesmo podemos falar em algoritmos que são mais eficientes para certos grupos com determinadas propriedades). Assim sendo, nós também investigaremos as propriedades do grupo utilizado e os métodos que exploram estas propriedades.
 
 
 \subsection{A Influência dos Parâmetros na Segurança}
@@ -691,14 +687,14 @@ g^2\equiv (-1)^2\equiv 1\pmod p.
 \]
 Assim sendo, $g$ possui ordem $2$, e suas potências alternam entre $1$ e $-1$. Independentemente do tamanho de $p$, existem apenas dois possíveis valores para o segredo compartilhado.
 
-Isto nos mostra que não basta escolher um corpo finito com um número suficientemente grande de elementos: é necessário que o elemento utilizado gere um subgrupo de ordem suficientemente grande. Porém, também não basta considerar apenas o tamanho da ordem deste subgrupo. A sua fatoração pode interferir consideravelmente na dificuldade do Problema do Logaritmo Discreto.
+Isto nos mostra que não basta escolher um grupo finito com um número suficientemente grande de elementos: é necessário que o elemento utilizado gere um subgrupo de ordem suficientemente grande. Porém, também não basta considerar apenas o tamanho da ordem deste subgrupo. A sua fatoração pode interferir consideravelmente na dificuldade do Problema do Logaritmo Discreto.
 
 De fato, suponha que $G=\langle g\rangle$ seja um grupo cíclico de ordem
 
 \[
 n=q_1^{e_1}q_2^{e_2}\cdots q_r^{e_r},
 \]
-onde os $q_i$ são primos distintos, e que nós desejamos determinar $x$ tal que $g^x = h$. Para cada $i$, seja
+onde os $q_i$ são primos distintos, e que nós desejamos determinar $x$ tal que $g^x = h$ em $G$. Para cada $i$, seja
 
 \[
 n_i = q_i^{e_i}
@@ -717,7 +713,7 @@ h_i=(g^x)^{n/n_i}
 =\left(g^{n/n_i}\right)^x
 =g_i^x.
 \]
-Portanto, resolver o logaritmo discreto de $h_i$ na base $g_i$ nos permite determinar $x$ módulo $n_i$. Fazendo isto para cada $i$, obtemos um sistema de congruências da forma
+Portanto, resolver o logaritmo discreto de $h_i$ na base $g_i$ nos permite determinar $x$ módulo $n_i$. Fazendo isto para cada $i$, nós obtemos um sistema de congruências da forma
 
 \[
 \begin{cases}
@@ -727,7 +723,7 @@ x\equiv x_2\pmod{q_2^{e_2}},\\
 x\equiv x_r\pmod{q_r^{e_r}}.
 \end{cases}
 \]
-Como os módulos são dois a dois coprimos, pelo Teorema Chinês do Resto podemos recuperar $x$ módulo $n$.
+Como os módulos são dois a dois coprimos, nós temos que, pelo Teorema Chinês dos Restos, é possível recuperar $x$ módulo $n$.
 
 Esta decomposição é uma das ideias por trás do algoritmo de \textit{Pohlig-Hellman}. O algoritmo vai ainda mais longe, reduzindo a resolução dos logaritmos discretos em grupos de ordem $q_i^{e_i}$ a sucessivos problemas em grupos de ordem $q_i$. Não o desenvolveremos integralmente aqui, mas sua ideia nos permite compreender por que uma ordem composta exclusivamente por fatores primos pequenos pode ser uma má escolha para fins criptográficos \cite{hoffstein2014introduction}.
 
@@ -738,13 +734,13 @@ p = 2q+1,
 \]
 onde $q$ também é primo. A um primo desta forma damos o nome de \textbf{primo seguro}.
 
-Neste caso, o grupo $\mathbb{Z}_p^\times$ possui ordem $2q$. Se $u$ é uma raiz primitiva módulo $p$, então $g=u^2$ possui ordem $q$, e podemos realizar a troca de chaves no subgrupo $\langle g\rangle$. A ordem prima deste subgrupo impede que a decomposição descrita anteriormente reduza o problema a logaritmos discretos em grupos de ordens menores.
+Neste caso, o grupo $\mathbb{Z}_p^\times$ possui ordem $2q$. Se $u$ é uma raiz primitiva módulo $p$, então $g=u^2$ possui ordem $q$, e nós podemos realizar a troca de chaves no subgrupo $\langle g\rangle$. A ordem prima deste subgrupo impede que a decomposição descrita anteriormente reduza o problema a logaritmos discretos em grupos de ordens menores.
 
 Há ainda uma outra escolha importante: a dos expoentes privados. Se Alice escolhesse $a$ sempre em um conjunto pequeno de inteiros, Eva poderia simplesmente testar os elementos deste conjunto, ainda que $p$ e a ordem de $g$ fossem grandes. Assim sendo, é necessário que os expoentes sejam escolhidos de maneira imprevisível em um espaço suficientemente grande.
 
-Por fim, a ordem do grupo não é o único fator que determina a dificuldade do logaritmo discreto. Existem algoritmos que exploram propriedades particulares dos corpos finitos, sendo mais eficientes que os métodos gerais estudados nesta seção.
+Por fim, a ordem do grupo não é o único fator que determina a dificuldade do logaritmo discreto. Existem algoritmos que exploram propriedades particulares dos corpos finitos, sendo eles mais eficientes do que os métodos gerais estudados nesta seção.
 
-Veremos a seguir um caso em que estas propriedades, combinadas com determinadas escolhas feitas na implementação do método, permitiram comprometer a segurança de comunicações reais.
+Em breve, nós veremos um caso em que estas propriedades, combinadas com determinadas escolhas feitas na implementação do método, permitiram comprometer a segurança de comunicações reais.
 
 
 \section{A Troca de Chaves na Prática}
@@ -768,27 +764,27 @@ Nesta última, a estrutura matemática utilizada é diferente, mas a ideia do m�
 
 \subsection{Os Limites da DHM}
 
-No desenvolvimento do método, supusemos que Eva poderia observar as informações transmitidas por Alice e Bob. Entretanto, não consideramos a possibilidade de Eva interferir nesta transmissão.
+No desenvolvimento do método, nós fizemos a suposição de que Eva poderia observar as informações transmitidas por Alice e Bob. Entretanto, não consideramos ainda a possibilidade de Eva interferir nesta transmissão.
 
-Suponha que, ao invés de simplesmente observar a comunicação, Eva seja capaz de interceptar os valores enviados e substituí-los por outros. Ao interceptar o valor $A=g^a$, enviado por Alice, Eva pode substituí-lo por um valor $E=g^e$, onde $e$ é um expoente escolhido por ela. Analogamente, ao interceptar o valor $B=g^b$, enviado por Bob, Eva pode substituí-lo pelo mesmo valor $E$. Neste caso, Alice obterá o segredo
+Suponha que, ao invés de simplesmente observar a comunicação, Eva seja capaz de interceptar os valores enviados e substituí-los por outros. Ao interceptar o valor $A = g^a$, enviado por Alice, Eva pode substituí-lo por um valor $E = g^e$, onde $e$ é um expoente escolhido por ela. Analogamente, ao interceptar o valor $B = g^b$, enviado por Bob, Eva pode substituí-lo pelo mesmo valor $E$. Neste caso, Alice obterá o segredo
 
 \[
-S_A=E^a=g^{ae},
+S_A = E^a = g^{ae},
 \]
 enquanto Bob obterá
 
 \[
-S_B=E^b=g^{be}.
+S_B = E^b = g^{be}.
 \]
 Por sua vez, Eva, que conhece $e$ e interceptou os valores $A$ e $B$, pode calcular
 
 \[
-A^e=g^{ae}
+A^e = g^{ae}
 \quad\text{e}\quad
-B^e=g^{be}.
+B^e = g^{be}.
 \]
 
-Assim sendo, Eva estabelece um segredo com Alice e outro com Bob, sem que nenhum Problema do Logaritmo Discreto precise ser resolvido. A este tipo de ataque damos o nome de \textit{Man-in-the-Middle}, ou ataque do intermediário.
+Assim sendo, Eva estabelece um segredo com Alice e outro com Bob, sem a necessidade de resolver o Problema do Logaritmo Discreto. A este tipo de ataque damos o nome de \textit{Man-in-the-Middle}, ou ataque do intermediário (e é provavelmente a vulnerabilidade mais conhecida do método de Diffie-Hellman-Merkle).
 
 Esta vulnerabilidade decorre do fato de que, em sua forma original, a troca de chaves não permite verificar a identidade de quem enviou os valores públicos. Em aplicações reais, esta dificuldade pode ser contornada utilizando mecanismos de autenticação, como certificados e assinaturas digitais, que permitem verificar a origem das informações trocadas. Entretanto, mesmo em sistemas nos quais há mecanismos de autenticação, a segurança da troca de chaves ainda pode ser comprometida por outros motivos.
 
@@ -798,27 +794,21 @@ Um dos problemas estudados pelos autores, denominado \textit{Logjam}, consistia 
 
 Assim sendo, os pesquisadores estudaram a resolução de logaritmos discretos módulo primos de $512$ bits, utilizando um algoritmo conhecido como \textit{Number Field Sieve} (NFS).
 
-Diferentemente dos algoritmos gerais que estudamos anteriormente, o NFS explora propriedades aritméticas particulares dos corpos finitos. Uma característica importante deste algoritmo é que grande parte do seu esforço computacional está concentrada em uma etapa de pré-computação que depende do primo $p$, mas não dos elementos cujos logaritmos desejamos calcular.
-
-Uma vez realizada esta etapa, o cálculo de cada logaritmo discreto individual torna-se consideravelmente menos custoso.
+Diferentemente dos algoritmos gerais que estudamos anteriormente, o NFS explora propriedades aritméticas particulares dos corpos finitos. Uma característica importante deste algoritmo é que grande parte do seu esforço computacional está concentrada em uma etapa de pré-computação que depende do primo $p$, mas não dos elementos cujos logaritmos desejamos calcular. Uma vez realizada esta etapa, o cálculo de cada logaritmo  discreto individual torna-se consideravelmente menos custoso.
 
 No experimento realizado pelos autores, após aproximadamente uma semana de pré-computação para um determinado primo de $512$ bits, foi possível calcular logaritmos discretos individuais em cerca de um minuto. O problema tornava-se ainda mais relevante pelo fato de muitos servidores utilizarem os mesmos parâmetros.
 
 Desta forma, o custo da pré-computação poderia ser distribuído entre várias tentativas de comprometimento de conexões distintas. Isto permitia que um trabalho computacional inicialmente muito custoso se tornasse vantajoso para um invasor interessado em um grande número de comunicações.
 
-Estes resultados dizem respeito às condições de utilização da DHM investigadas em 2015, e não significam que toda troca de chaves realizada por meio deste método seja atualmente vulnerável ao Logjam. O que eles evidenciam é que a segurança do método depende não somente da dificuldade do problema matemático, mas também da maneira como ele é empregado.
+Estes resultados dizem respeito às condições de utilização da DHM investigadas em 2015, e não significam que toda troca de chaves realizada por meio deste método seja atualmente vulnerável ao Logjam. Eles apenas indicam que a segurança do método não depende apenas da dificuldade do problema matemático, mas também da maneira como ele é empregado.
 
-É interessante observar que podemos estudar alguns destes fenômenos sem que seja necessário implementar um algoritmo tão sofisticado quanto o Number Field Sieve.
+Por sua vez, nós podemos estudar alguns destes fenômenos sem necessariamente implementar um algoritmo tão sofisticado quanto o Number Field Sieve.
 
 No algoritmo Baby-step Giant-step, por exemplo, a primeira lista,
 
 \[
-L_1=\{g^j\mid 0\leq j<m\},
+L_1 = \{g^j\mid 0\leq j<m\},
 \]
-depende apenas do grupo e do elemento $g$, e não do elemento $h$ cujo logaritmo desejamos determinar. Assim sendo, se desejarmos calcular vários logaritmos discretos em uma mesma base e em um mesmo grupo, esta lista pode ser construída uma única vez e reutilizada nos cálculos seguintes.
+depende apenas do grupo e do elemento $g$, e não do elemento $h$ cujo logaritmo desejamos determinar. Assim sendo, se desejarmos calcular vários logaritmos discretos em uma mesma base e em um mesmo grupo, esta lista pode ser construída uma única vez e reutilizada nos cálculos seguintes. Este fato nos permite ver, de uma maneira mais simples, o princípio de reaproveitamento do esforço computacional.
 
-Embora este procedimento não reproduza o algoritmo utilizado no ataque Logjam, ele nos permite estudar, de maneira mais simples, um princípio semelhante de reaproveitamento do esforço computacional.
-
-Podemos também investigar experimentalmente como o custo de resolver o logaritmo discreto varia de acordo com os parâmetros escolhidos, particularmente com a ordem do elemento $g$, e compará-lo com o custo necessário para realizar a própria troca de chaves.
-
-São estes alguns dos fenômenos que pretendemos estudar por meio da aplicação computacional deste trabalho.
+Além disso, na próxima seção nós também iremos investigar experimentalmente como o custo de resolver o logaritmo discreto varia de acordo com os parâmetros escolhidos, particularmente com a ordem do elemento $g$, e compará-lo com o custo necessário para realizar a própria troca de chaves.
