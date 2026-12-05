@@ -826,7 +826,7 @@ p,\quad g,\quad A=g^a\bmod p
 \quad\text{e}\quad B=g^b\bmod p.
 \]
 
-É interessante notar que estas informações são suficientes para determinar o segredo $S$. De fato, como vimos anteriormente, os valores de $A$ e $B$ determinam unicamente os representantes dos expoentes $a$ e $b$ entre $0$ e $n-1$, onde $n=\operatorname{ord}(g)$. O problema de Eva não é, propriamente, a falta de informações, mas a dificuldade de utilizá-las.
+É interessante notar que estas informações são suficientes para determinar o segredo $S$. De fato, como nós vimos anteriormente, os valores de $A$ e $B$ determinam unicamente os representantes dos expoentes $a$ e $b$ entre $0$ e $n-1$, onde $n=\operatorname{ord}(g)$. O problema de Eva não é, propriamente, a falta de informações, mas a dificuldade de utilizá-las.
 
 Por sua vez, Alice e Bob possuem uma vantagem: cada um conhece um dos expoentes privados. Para estabelecerem o segredo em comum, os dois precisam realizar, ao todo, apenas quatro exponenciações modulares:
 
@@ -839,16 +839,15 @@ Podemos calcular com maior precisão o custo destas operações. Seja $x$ um int
 \[
 C(x)=\ell+w-2.
 \]
-
 Consequentemente, o custo das quatro exponenciações da troca de chaves é
 
 \[
 C_{\text{DHM}}=2C(a)+2C(b).
 \]
 
-Como $a,b<n$, este custo é $O(\log n)$ em operações de grupo. Não estamos considerando aqui o custo da escolha dos parâmetros, da geração dos expoentes ou da cifragem das mensagens.
+Como $a,b<n$, este custo é $O(\log n)$ em operações de grupo (nós estamos desconsiderando outros custos adicionais, como o custo da escolha dos parâmetros, o custo da geração dos expoentes e o custo da cifragem das mensagens).
 
-Eva, por outro lado, poderia tentar determinar $a$ a partir de $A$, para então realizar a exponenciação $B^a$. A diferença entre o trabalho realizado por Eva e aquele realizado por Alice e Bob é precisamente o que nos interessa estudar. Entretanto, como veremos, há uma maneira de Eva contornar esta dificuldade caso ela possa interferir na comunicação.
+Eva, por outro lado, poderia tentar determinar $a$ a partir de $A$, para então realizar a exponenciação $B^a$. A diferença entre o trabalho realizado por Eva e aquele realizado por Alice e Bob é precisamente o que nós queremos estudar. Entretanto, como veremos, há uma maneira de Eva contornar esta dificuldade caso ela possa interferir na comunicação.
 
 
 \subsection{Baby-Step Giant-step}
@@ -887,13 +886,11 @@ Vejamos como isto poderia ser feito.
 	\[
 	A=48\quad\text{e}\quad B=59.
 	\]
-
 	Para determinar o expoente privado de Alice, Eva precisa resolver
 
 	\[
 	2^x\equiv48\pmod{101}.
 	\]
-
 	Como $n=100$, nós temos $m=10$. Inicialmente, Eva calcula as potências $2^j$, para $0\leq j<10$, obtendo a seguinte tabela:
 
 	\begin{center}
@@ -903,31 +900,26 @@ Vejamos como isto poderia ser feito.
 			$2^j\bmod101$ & 1 & 2 & 4 & 8 & 16 & 32 & 64 & 27 & 54 & 7
 		\end{tabular}
 	\end{center}
-
-	Estes são os chamados \textit{baby steps}. Em seguida, ela calcula
+	Estes são os chamados \textbf{baby steps}. Em seguida, ela calcula
 
 	\[
 	2^{-10}\equiv65\pmod{101}
 	\]
-
 	e, partindo do valor $48$, multiplica sucessivamente por $65$ módulo $101$, verificando se o resultado de cada multiplicação está presente na tabela anterior. Assim, ela obtém
 
 	\[
 	48,\quad90,\quad93,\quad86,\quad35,\quad53,\quad11,\quad8.
 	\]
-
-	Estes são os chamados \textit{giant steps}. Observe que o último valor calculado, $8$, está presente na primeira tabela e corresponde a $j=3$. Como foram realizadas sete multiplicações para obtê-lo, temos $i=7$. Logo,
+	Estes são os chamados \textbf{giant steps}. Observe que o último valor calculado, $8$, está presente na primeira tabela e corresponde a $j=3$. Como foram realizadas sete multiplicações para obtê-lo, temos $i=7$. Logo,
 
 	\[
 	x=7\cdot10+3=73.
 	\]
-
 	Eva descobriu, portanto, o expoente privado de Alice. Basta agora calcular
 
 	\[
 	S=59^{73}\bmod101=75
 	\]
-
 	para obter o segredo compartilhado entre Alice e Bob.
 \end{Example}
 
@@ -940,7 +932,6 @@ Seja $m$ um inteiro qualquer, com $1\leq m\leq n$. Pelo algoritmo da divisão, t
 \[
 x=im+j,
 \]
-
 onde
 
 \[
@@ -948,13 +939,11 @@ onde
 \quad\text{e}\quad
 0\leq i<\left\lceil\frac{n}{m}\right\rceil.
 \]
-
 Assim sendo, podemos construir as listas
 
 \[
 L_1=\{g^j\mid 0\leq j<m\}
 \]
-
 e
 
 \[
@@ -972,7 +961,6 @@ Para construir $L_1$ e calcular $g^m$, realizamos $m$ multiplicações. Por sua 
 \[
 \left\lceil\frac{n}{m}\right\rceil-1
 \]
-
 multiplicações, além das consultas à primeira lista.
 
 Observe que, ao aumentarmos $m$, tornamos a construção da primeira lista mais custosa, mas diminuímos a quantidade de elementos que precisamos percorrer na segunda. Para determinar uma escolha conveniente de $m$, vamos desconsiderar os arredondamentos e os demais custos e estudar a expressão
@@ -980,7 +968,6 @@ Observe que, ao aumentarmos $m$, tornamos a construção da primeira lista mais 
 \[
 F(m)=m+\frac{n}{m}.
 \]
-
 Pela desigualdade entre as médias aritmética e geométrica, temos
 
 \[
@@ -989,19 +976,16 @@ Pela desigualdade entre as médias aritmética e geométrica, temos
 \sqrt{m\cdot\frac{n}{m}}
 =\sqrt{n}.
 \]
-
 Logo,
 
 \[
 F(m)\geq 2\sqrt{n},
 \]
-
 ocorrendo a igualdade se, e somente se,
 
 \[
 m=\frac{n}{m},
 \]
-
 ou seja, quando $m=\sqrt{n}$.
 
 Como $m$ deve ser um inteiro, podemos tomar $m=\lceil\sqrt{n}\rceil$, obtendo duas listas de aproximadamente $\sqrt{n}$ elementos cada uma.
@@ -1015,7 +999,6 @@ Há, porém, uma outra vantagem do BSGS que nos interessa. Suponha que Eva estej
 \[
 (A_1,B_1),\quad(A_2,B_2),\quad\ldots,\quad(A_N,B_N)
 \]
-
 os pares de valores públicos interceptados por Eva.
 
 Observe que, no exemplo anterior, em nenhum momento da construção da primeira tabela nós utilizamos o valor de $A$. Assim sendo, Eva pode utilizar uma mesma tabela para determinar os logaritmos discretos de $A_1,A_2,\ldots,A_N$.
@@ -1027,7 +1010,6 @@ Se Eva resolver cada problema independentemente dos demais, realizará
 \[
 C_{\text{ind}}(N)=NP+\sum_{k=1}^{N}Q_k
 \]
-
 multiplicações. Por outro lado, se ela reaproveitar a tabela construída inicialmente, realizará
 
 \[
@@ -1039,7 +1021,6 @@ A diferença entre estes dois custos é
 \[
 C_{\text{ind}}(N)-C_{\text{reut}}(N)=(N-1)P.
 \]
-
 Além disso, o custo médio por logaritmo discreto, no segundo caso, será
 
 \[
@@ -1060,15 +1041,11 @@ Construindo uma única tabela de $m$ elementos, Eva precisará realizar $m$ mult
 \[
 N\left(\left\lceil\frac{n}{m}\right\rceil-1\right)
 \]
-
-multiplicações para resolver os $N$ logaritmos discretos.
-
-Assim sendo, vamos estudar, desta vez, a expressão
+multiplicações para resolver os $N$ logaritmos discretos. Assim sendo, vamos estudar, desta vez, a expressão
 
 \[
 F_N(m)=m+\frac{Nn}{m}.
 \]
-
 Novamente, pela desigualdade entre as médias aritmética e geométrica, temos
 
 \[
@@ -1076,22 +1053,18 @@ F_N(m)
 =m+\frac{Nn}{m}
 \geq 2\sqrt{Nn},
 \]
-
 ocorrendo a igualdade se, e somente se,
 
 \[
 m=\frac{Nn}{m},
 \]
-
 isto é,
 
 \[
 m=\sqrt{Nn}.
 \]
 
-Se $N\leq n$, este valor pertence ao intervalo $[1,n]$, e podemos tomar $m=\lceil\sqrt{Nn}\rceil$.
-
-Por outro lado, se $N>n$, teríamos $\sqrt{Nn}>n$. Entretanto, não faria sentido construir uma tabela com mais de $n$ elementos, visto que as potências de $g$ começariam a se repetir. Neste caso, a escolha mais conveniente, no modelo considerado, seria $m=n$.
+Se $N\leq n$, este valor pertence ao intervalo $[1,n]$, e podemos tomar $m=\lceil\sqrt{Nn}\rceil$. Por outro lado, se $N>n$, teríamos $\sqrt{Nn}>n$. Entretanto, não faria sentido construir uma tabela com mais de $n$ elementos, visto que as potências de $g$ começariam a se repetir. Neste caso, a escolha mais conveniente, no modelo considerado, seria $m=n$.
 
 De fato, para $N\geq n$ e $1\leq m\leq n$, temos
 
@@ -1117,28 +1090,23 @@ Esta é uma escolha de tamanho de tabela obtida a partir do nosso modelo de cust
 
 	\[
 	10+4\cdot9=46
-	\]
-
-	multiplicações, além de uma inversão modular.
+	\]	multiplicações, além de uma inversão modular.
 
 	Por outro lado, utilizando a escolha que acabamos de obter, temos
 
 	\[
 	m=\sqrt{4\cdot100}=20.
 	\]
-
 	A primeira tabela passa a possuir $20$ elementos, mas a segunda lista passa a possuir apenas
 
 	\[
 	\frac{100}{20}=5
 	\]
-
 	elementos para cada logaritmo discreto. Assim sendo, serão realizadas, no máximo,
 
 	\[
 	20+4\cdot4=36
 	\]
-
 	multiplicações, além de uma inversão modular.
 
 	Podemos comparar ainda estes dois procedimentos com aquele em que cada logaritmo discreto é calculado independentemente dos demais:
@@ -1165,13 +1133,11 @@ Para $1\leq N\leq n$, o custo obtido desta maneira é da ordem de
 \[
 O(\sqrt{Nn}),
 \]
-
 tanto em operações de grupo quanto em elementos armazenados. Dividindo o custo total pelo número de logaritmos discretos calculados, obtemos um custo médio da ordem de
 
 \[
 O\left(\sqrt{\frac{n}{N}}\right)
 \]
-
 operações de grupo por logaritmo discreto.
 
 No caso extremo em que $m=n$, Eva terá construído uma tabela contendo todos os elementos de $\langle g\rangle$, associados aos seus respectivos logaritmos discretos. Desta forma, para determinar o logaritmo discreto de qualquer elemento deste grupo na base $g$, bastará realizar uma consulta à tabela.
@@ -1241,7 +1207,6 @@ Alice acredita estar calculando um segredo em comum com Bob, quando, na verdade,
 \[
 S_A=E_1^a=g^{ae_1}=A^{e_1}
 \]
-
 e
 
 \[
@@ -1258,25 +1223,21 @@ Desta forma, Eva conhece os dois segredos, ainda que não conheça nenhum dos ex
 	\[
 	E_1=5^7\bmod23=17
 	\]
-
 	e
 
 	\[
 	E_2=5^9\bmod23=11.
 	\]
-
 	Após a substituição dos valores públicos, Alice obtém
 
 	\[
 	S_A=17^6\bmod23=12,
 	\]
-
 	enquanto Bob obtém
 
 	\[
 	S_B=11^{15}\bmod23=10.
 	\]
-
 	Por sua vez, Eva pode calcular estes mesmos valores realizando as exponenciações
 
 	\[
@@ -1304,7 +1265,6 @@ Com o intuito de ilustrar os fenômenos estudados neste capítulo, nós desenvol
 \begin{center}
 	\texttt{dhm-lab/dist/DHM-Lab.html}
 \end{center}
-
 em um navegador.
 
 Para as operações aritméticas, utilizamos o tipo \texttt{BigInt} da linguagem JavaScript, que nos permite realizar operações com inteiros de grande tamanho sem os erros de representação associados aos números de ponto flutuante. As operações de aritmética modular, bem como os procedimentos de verificação da ordem dos elementos e de pertinência aos subgrupos, encontram-se no arquivo \texttt{dhm-lab/src/math.js}.
@@ -1456,7 +1416,3 @@ Para facilitar a consulta aos códigos-fonte, reunimos na tabela abaixo os princ
 \end{table}
 
 Informações adicionais sobre a execução da aplicação e a realização dos experimentos podem ser encontradas no arquivo \texttt{dhm-lab/README.md}.
-
-É importante ressaltar que a nossa aplicação possui um caráter didático. As comunicações são simuladas localmente, e grande parte dos parâmetros utilizados foi escolhida de modo que os cálculos pudessem ser realizados em um tempo razoável e acompanhados pelo leitor. Não se trata, portanto, de uma implementação destinada a proteger comunicações reais.
-
-O que pretendemos com ela é tornar mais tangível a vantagem computacional que Alice e Bob possuem diante de Eva, bem como mostrar em que circunstâncias esta vantagem pode ser reduzida ou mesmo deixar de existir.
