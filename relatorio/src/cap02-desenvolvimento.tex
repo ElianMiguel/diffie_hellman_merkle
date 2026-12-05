@@ -812,3 +812,651 @@ L_1 = \{g^j\mid 0\leq j<m\},
 depende apenas do grupo e do elemento $g$, e não do elemento $h$ cujo logaritmo desejamos determinar. Assim sendo, se desejarmos calcular vários logaritmos discretos em uma mesma base e em um mesmo grupo, esta lista pode ser construída uma única vez e reutilizada nos cálculos seguintes. Este fato nos permite ver, de uma maneira mais simples, o princípio de reaproveitamento do esforço computacional.
 
 Além disso, na próxima seção nós também iremos investigar experimentalmente como o custo de resolver o logaritmo discreto varia de acordo com os parâmetros escolhidos, particularmente com a ordem do elemento $g$, e compará-lo com o custo necessário para realizar a própria troca de chaves.
+
+\section{Descobrindo o segredo}
+
+\subsection{A troca de chaves sob um novo olhar}
+
+Até agora, nós nos preocupamos principalmente com a maneira pela qual Alice e Bob estabelecem uma chave secreta em comum. Vamos, nesta seção, nos colocar no lugar de Eva e investigar o que ela poderia fazer com as informações que possui.
+
+Suponha que Eva tenha registrado toda a comunicação entre Alice e Bob, incluindo as mensagens cifradas que eventualmente tenham sido transmitidas após a troca de chaves. Ela conhece, portanto, os valores
+
+\[
+p,\quad g,\quad A=g^a\bmod p
+\quad\text{e}\quad B=g^b\bmod p.
+\]
+
+É interessante notar que estas informações são suficientes para determinar o segredo $S$. De fato, como vimos anteriormente, os valores de $A$ e $B$ determinam unicamente os representantes dos expoentes $a$ e $b$ entre $0$ e $n-1$, onde $n=\operatorname{ord}(g)$. O problema de Eva não é, propriamente, a falta de informações, mas a dificuldade de utilizá-las.
+
+Por sua vez, Alice e Bob possuem uma vantagem: cada um conhece um dos expoentes privados. Para estabelecerem o segredo em comum, os dois precisam realizar, ao todo, apenas quatro exponenciações modulares:
+
+\[
+g^a,\quad g^b,\quad B^a\quad\text{e}\quad A^b.
+\]
+
+Podemos calcular com maior precisão o custo destas operações. Seja $x$ um inteiro positivo cuja representação binária possui $\ell$ algarismos, dos quais $w$ são iguais a $1$. Utilizando a exponenciação rápida e iniciando o cálculo pelo primeiro algarismo, precisamos realizar $\ell-1$ elevações ao quadrado e $w-1$ multiplicações adicionais. Logo, o número de multiplicações realizadas é
+
+\[
+C(x)=\ell+w-2.
+\]
+
+Consequentemente, o custo das quatro exponenciações da troca de chaves é
+
+\[
+C_{\text{DHM}}=2C(a)+2C(b).
+\]
+
+Como $a,b<n$, este custo é $O(\log n)$ em operações de grupo. Não estamos considerando aqui o custo da escolha dos parâmetros, da geração dos expoentes ou da cifragem das mensagens.
+
+Eva, por outro lado, poderia tentar determinar $a$ a partir de $A$, para então realizar a exponenciação $B^a$. A diferença entre o trabalho realizado por Eva e aquele realizado por Alice e Bob é precisamente o que nos interessa estudar. Entretanto, como veremos, há uma maneira de Eva contornar esta dificuldade caso ela possa interferir na comunicação.
+
+
+\subsection{Baby-Step Giant-step}
+
+A primeira coisa que Eva poderia fazer para descobrir $a$ seria tentar adivinhá-lo. Para verificar se um certo inteiro $x$ é uma solução do seu problema, basta verificar se
+
+\[
+g^x\equiv A\pmod p.
+\]
+
+Ela poderia, então, realizar uma busca exaustiva, começando por $g^0=1$ e multiplicando sucessivamente por $g$, até encontrar $A$. Neste caso, seriam realizadas exatamente $a$ multiplicações para encontrar o representante $a$, além das comparações entre os valores calculados e $A$.
+
+Se $a$ for escolhido uniformemente dentre os inteiros de $1$ a $n-1$, o número médio de multiplicações necessárias será
+
+\[
+\frac{1}{n-1}\sum_{k=1}^{n-1}k
+=\frac{n}{2}.
+\]
+
+No entanto, como demonstramos anteriormente, nós podemos organizar esta busca de uma maneira consideravelmente mais eficiente, utilizando o algoritmo \textit{Baby-Step Giant-step} (BSGS).
+
+A ideia por trás do algoritmo consiste em decompor o problema de determinar um expoente \(x\) em dois problemas menores.. Tomando $m=\lceil\sqrt{n}\rceil$, escrevemos
+
+\[
+x=im+j,
+\qquad 0\leq i,j<m.
+\]
+
+Ao invés de procurar diretamente por $x$, nós procuramos pelos dois inteiros $i$ e $j$. Para isto, basta encontrar uma coincidência entre algum dos valores $g^j$ e algum dos valores $A(g^{-m})^i$.
+
+Vejamos como isto poderia ser feito.
+
+\begin{Example}
+	Suponha que Alice e Bob realizem a troca de chaves utilizando $p=101$ e $g=2$, que é uma raiz primitiva módulo $101$. Eva intercepta os valores públicos
+
+	\[
+	A=48\quad\text{e}\quad B=59.
+	\]
+
+	Para determinar o expoente privado de Alice, Eva precisa resolver
+
+	\[
+	2^x\equiv48\pmod{101}.
+	\]
+
+	Como $n=100$, nós temos $m=10$. Inicialmente, Eva calcula as potências $2^j$, para $0\leq j<10$, obtendo a seguinte tabela:
+
+	\begin{center}
+		\begin{tabular}{c|cccccccccc}
+			$j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+			\hline
+			$2^j\bmod101$ & 1 & 2 & 4 & 8 & 16 & 32 & 64 & 27 & 54 & 7
+		\end{tabular}
+	\end{center}
+
+	Estes são os chamados \textit{baby steps}. Em seguida, ela calcula
+
+	\[
+	2^{-10}\equiv65\pmod{101}
+	\]
+
+	e, partindo do valor $48$, multiplica sucessivamente por $65$ módulo $101$, verificando se o resultado de cada multiplicação está presente na tabela anterior. Assim, ela obtém
+
+	\[
+	48,\quad90,\quad93,\quad86,\quad35,\quad53,\quad11,\quad8.
+	\]
+
+	Estes são os chamados \textit{giant steps}. Observe que o último valor calculado, $8$, está presente na primeira tabela e corresponde a $j=3$. Como foram realizadas sete multiplicações para obtê-lo, temos $i=7$. Logo,
+
+	\[
+	x=7\cdot10+3=73.
+	\]
+
+	Eva descobriu, portanto, o expoente privado de Alice. Basta agora calcular
+
+	\[
+	S=59^{73}\bmod101=75
+	\]
+
+	para obter o segredo compartilhado entre Alice e Bob.
+\end{Example}
+
+Observe que, neste exemplo, a busca exaustiva necessitaria de $73$ multiplicações para encontrar $x$. Utilizando o BSGS, foram necessárias apenas $10$ multiplicações para calcular as potências até $g^{10}$, uma inversão modular e outras $7$ multiplicações para encontrar a coincidência.
+
+Mas por que escolhemos precisamente $m=\lceil\sqrt{n}\rceil$? O que aconteceria se utilizássemos um outro valor para $m$?
+
+Seja $m$ um inteiro qualquer, com $1\leq m\leq n$. Pelo algoritmo da divisão, todo inteiro $x$, com $0\leq x<n$, pode ser escrito da forma
+
+\[
+x=im+j,
+\]
+
+onde
+
+\[
+0\leq j<m
+\quad\text{e}\quad
+0\leq i<\left\lceil\frac{n}{m}\right\rceil.
+\]
+
+Assim sendo, podemos construir as listas
+
+\[
+L_1=\{g^j\mid 0\leq j<m\}
+\]
+
+e
+
+\[
+L_2=
+\left\{
+h(g^{-m})^i\;\middle|\;
+0\leq i<\left\lceil\frac{n}{m}\right\rceil
+\right\}.
+\]
+
+Pelo mesmo argumento utilizado anteriormente, necessariamente haverá um elemento comum às duas listas. A diferença é que agora elas não possuem, necessariamente, a mesma quantidade de elementos.
+
+Para construir $L_1$ e calcular $g^m$, realizamos $m$ multiplicações. Por sua vez, para percorrer todos os elementos de $L_2$, são necessárias, no máximo,
+
+\[
+\left\lceil\frac{n}{m}\right\rceil-1
+\]
+
+multiplicações, além das consultas à primeira lista.
+
+Observe que, ao aumentarmos $m$, tornamos a construção da primeira lista mais custosa, mas diminuímos a quantidade de elementos que precisamos percorrer na segunda. Para determinar uma escolha conveniente de $m$, vamos desconsiderar os arredondamentos e os demais custos e estudar a expressão
+
+\[
+F(m)=m+\frac{n}{m}.
+\]
+
+Pela desigualdade entre as médias aritmética e geométrica, temos
+
+\[
+\frac{m+\dfrac{n}{m}}{2}
+\geq
+\sqrt{m\cdot\frac{n}{m}}
+=\sqrt{n}.
+\]
+
+Logo,
+
+\[
+F(m)\geq 2\sqrt{n},
+\]
+
+ocorrendo a igualdade se, e somente se,
+
+\[
+m=\frac{n}{m},
+\]
+
+ou seja, quando $m=\sqrt{n}$.
+
+Como $m$ deve ser um inteiro, podemos tomar $m=\lceil\sqrt{n}\rceil$, obtendo duas listas de aproximadamente $\sqrt{n}$ elementos cada uma.
+
+Nós podemos perceber, portanto, que a escolha de $m$ decorre da tentativa de equilibrar o trabalho realizado nas duas etapas do algoritmo. Entretanto, se Eva dispuser de pouca memória, ela poderá optar por construir uma tabela menor, pagando por isto com um maior número de operações na segunda etapa.
+
+Esta redução se torna particularmente interessante à medida que aumentamos a ordem do grupo. Entretanto, como podemos observar na Tabela \ref{tab:complexidade-dhm}, o custo do BSGS, embora consideravelmente menor que o da busca exaustiva, ainda cresce muito mais rapidamente do que o custo da própria troca de chaves.
+
+Há, porém, uma outra vantagem do BSGS que nos interessa. Suponha que Eva esteja observando não apenas uma, mas várias trocas de chaves, todas realizadas utilizando os mesmos valores de $p$ e $g$. Sejam
+
+\[
+(A_1,B_1),\quad(A_2,B_2),\quad\ldots,\quad(A_N,B_N)
+\]
+
+os pares de valores públicos interceptados por Eva.
+
+Observe que, no exemplo anterior, em nenhum momento da construção da primeira tabela nós utilizamos o valor de $A$. Assim sendo, Eva pode utilizar uma mesma tabela para determinar os logaritmos discretos de $A_1,A_2,\ldots,A_N$.
+
+Denotemos por $P$ o número de multiplicações necessárias para preparar a tabela, e por $Q_k$ o número de multiplicações necessárias para determinar o logaritmo discreto de $A_k$, uma vez construída esta tabela.
+
+Se Eva resolver cada problema independentemente dos demais, realizará
+
+\[
+C_{\text{ind}}(N)=NP+\sum_{k=1}^{N}Q_k
+\]
+
+multiplicações. Por outro lado, se ela reaproveitar a tabela construída inicialmente, realizará
+
+\[
+C_{\text{reut}}(N)=P+\sum_{k=1}^{N}Q_k.
+\]
+
+A diferença entre estes dois custos é
+
+\[
+C_{\text{ind}}(N)-C_{\text{reut}}(N)=(N-1)P.
+\]
+
+Além disso, o custo médio por logaritmo discreto, no segundo caso, será
+
+\[
+\frac{C_{\text{reut}}(N)}{N}
+=\frac{P}{N}+\frac{1}{N}\sum_{k=1}^{N}Q_k.
+\]
+
+Nós podemos perceber que, quanto maior for o número de logaritmos discretos calculados, menor será a contribuição do custo da preparação da tabela no custo médio de cada cálculo. A isto damos o nome de \textbf{amortização do custo da pré-computação}. É um fenômeno semelhante, embora decorrente de outro algoritmo, àquele que vimos no estudo de \cite{adrian2015imperfect}.
+
+Mas será que, sabendo de antemão que desejamos calcular vários logaritmos discretos, ainda seria conveniente escolher $m=\lceil\sqrt{n}\rceil$?
+
+Para responder a esta questão, vamos retomar o argumento que utilizamos para determinar o tamanho da primeira lista.
+
+Suponha que Eva deseje determinar os logaritmos discretos de $N$ elementos $h_1,\ldots,h_N$ de um mesmo grupo cíclico $G=\langle g\rangle$, de ordem $n$.
+
+Construindo uma única tabela de $m$ elementos, Eva precisará realizar $m$ multiplicações na etapa de preparação e, no pior dos casos, outras
+
+\[
+N\left(\left\lceil\frac{n}{m}\right\rceil-1\right)
+\]
+
+multiplicações para resolver os $N$ logaritmos discretos.
+
+Assim sendo, vamos estudar, desta vez, a expressão
+
+\[
+F_N(m)=m+\frac{Nn}{m}.
+\]
+
+Novamente, pela desigualdade entre as médias aritmética e geométrica, temos
+
+\[
+F_N(m)
+=m+\frac{Nn}{m}
+\geq 2\sqrt{Nn},
+\]
+
+ocorrendo a igualdade se, e somente se,
+
+\[
+m=\frac{Nn}{m},
+\]
+
+isto é,
+
+\[
+m=\sqrt{Nn}.
+\]
+
+Se $N\leq n$, este valor pertence ao intervalo $[1,n]$, e podemos tomar $m=\lceil\sqrt{Nn}\rceil$.
+
+Por outro lado, se $N>n$, teríamos $\sqrt{Nn}>n$. Entretanto, não faria sentido construir uma tabela com mais de $n$ elementos, visto que as potências de $g$ começariam a se repetir. Neste caso, a escolha mais conveniente, no modelo considerado, seria $m=n$.
+
+De fato, para $N\geq n$ e $1\leq m\leq n$, temos
+
+\[
+F_N(m)-F_N(n)
+=
+(n-m)\left(\frac{N}{m}-1\right)
+\geq 0.
+\]
+
+Podemos, então, reunir estas duas situações na expressão
+
+\[
+m=\min\left\{n,\left\lceil\sqrt{Nn}\right\rceil\right\}.
+\]
+
+Esta é uma escolha de tamanho de tabela obtida a partir do nosso modelo de custo. Naturalmente, na prática, devemos considerar também a quantidade de memória disponível e os demais custos envolvidos.
+
+\begin{Example}
+	Retomemos o grupo multiplicativo módulo $101$, gerado por $g=2$, cuja ordem é $100$. Suponha que Eva deseje calcular quatro logaritmos discretos neste grupo.
+
+	Se ela utilizar o BSGS com $m=10$, reaproveitando a primeira tabela, o custo, no pior dos casos, será de $10$ multiplicações na preparação e outras $9$ para cada logaritmo discreto. Logo, serão realizadas, no máximo,
+
+	\[
+	10+4\cdot9=46
+	\]
+
+	multiplicações, além de uma inversão modular.
+
+	Por outro lado, utilizando a escolha que acabamos de obter, temos
+
+	\[
+	m=\sqrt{4\cdot100}=20.
+	\]
+
+	A primeira tabela passa a possuir $20$ elementos, mas a segunda lista passa a possuir apenas
+
+	\[
+	\frac{100}{20}=5
+	\]
+
+	elementos para cada logaritmo discreto. Assim sendo, serão realizadas, no máximo,
+
+	\[
+	20+4\cdot4=36
+	\]
+
+	multiplicações, além de uma inversão modular.
+
+	Podemos comparar ainda estes dois procedimentos com aquele em que cada logaritmo discreto é calculado independentemente dos demais:
+
+	\begin{center}
+		\begin{tabular}{lcc}
+			\toprule
+			Procedimento & Multiplicações & Entradas na tabela\\
+			\midrule
+			BSGS independente & 76 & 10\\
+			BSGS com reúso ($m=10$) & 46 & 10\\
+			BSGS com reúso ($m=20$) & 36 & 20\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+
+	Nesta comparação, consideramos o número de multiplicações no pior dos casos e a quantidade de elementos que precisam ser armazenados simultaneamente.
+\end{Example}
+
+Observe que, quando desejamos resolver um único logaritmo discreto, a escolha obtida é precisamente aquela que fizemos anteriormente, isto é, $m=\lceil\sqrt{n}\rceil$. Entretanto, à medida que aumentamos o número de logaritmos discretos que desejamos resolver, torna-se mais vantajoso dedicar uma parte maior do nosso esforço à construção da primeira tabela.
+
+Para $1\leq N\leq n$, o custo obtido desta maneira é da ordem de
+
+\[
+O(\sqrt{Nn}),
+\]
+
+tanto em operações de grupo quanto em elementos armazenados. Dividindo o custo total pelo número de logaritmos discretos calculados, obtemos um custo médio da ordem de
+
+\[
+O\left(\sqrt{\frac{n}{N}}\right)
+\]
+
+operações de grupo por logaritmo discreto.
+
+No caso extremo em que $m=n$, Eva terá construído uma tabela contendo todos os elementos de $\langle g\rangle$, associados aos seus respectivos logaritmos discretos. Desta forma, para determinar o logaritmo discreto de qualquer elemento deste grupo na base $g$, bastará realizar uma consulta à tabela.
+
+Naturalmente, para grupos de ordem muito grande, a construção de uma tabela como esta seria inviável. Entretanto, o argumento nos permite compreender de que maneira a quantidade de memória disponível e o número de logaritmos discretos que desejamos calcular influenciam a escolha do tamanho da tabela.
+
+Para obter os segredos compartilhados, Eva ainda precisará calcular $B_k^{a_k}$ para cada expoente $a_k$ encontrado.
+
+Resta uma questão: será que Eva sempre conseguirá encontrar estes expoentes? Do ponto de vista matemático, sim, desde que conheça a ordem do grupo, que os valores públicos pertençam a $\langle g\rangle$ e que possa realizar todas as operações necessárias. A existência de uma coincidência entre as duas listas foi demonstrada anteriormente.
+
+Do ponto de vista computacional, entretanto, o tamanho da tabela pode tornar a execução do algoritmo inviável. Uma ordem $n$ suficientemente grande torna custosos tanto o armazenamento dos \textit{baby steps} quanto a realização dos \textit{giant steps}. Além disso, a mudança dos parâmetros pode impedir o reaproveitamento direto de uma tabela já construída.
+
+Assim sendo, a utilização de grupos de ordem suficientemente grande e com propriedades adequadas, bem como a escolha imprevisível dos expoentes privados, é fundamental. Não basta, porém, nos protegermos dos algoritmos que resolvem o Problema do Logaritmo Discreto, como veremos a seguir.
+
+
+\subsection{Man in the Middle}
+
+Até agora, Eva se comportou como uma observadora da comunicação entre Alice e Bob. Vamos investigar mais de perto o que aconteceria se ela pudesse também interferir nesta comunicação.
+
+Suponha que Eva, ao invés de tentar determinar os expoentes $a$ e $b$, escolha dois expoentes próprios, $e_1$ e $e_2$, e calcule
+
+\[
+E_1=g^{e_1}\bmod p
+\quad\text{e}\quad
+E_2=g^{e_2}\bmod p.
+\]
+
+Ao interceptar o valor $A$ enviado por Alice, Eva envia $E_2$ para Bob. Analogamente, ao interceptar o valor $B$ enviado por Bob, ela envia $E_1$ para Alice.
+
+Podemos representar esta situação esquematicamente da seguinte forma:
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth]
+
+		\node at (0,0) {\textbf{Alice}};
+		\node at (5,0) {\textbf{Eva}};
+		\node at (10,0) {\textbf{Bob}};
+
+		\node at (0,-0.8) {Escolhe $a$};
+		\node at (5,-0.8) {Escolhe $e_1,e_2$};
+		\node at (10,-0.8) {Escolhe $b$};
+
+		\draw[->,thick] (0,-1.6)--(5,-1.6)
+			node[midway,above] {$A$};
+
+		\draw[->,thick] (5,-1.6)--(10,-1.6)
+			node[midway,above] {$E_2$};
+
+		\draw[->,thick] (10,-2.5)--(5,-2.5)
+			node[midway,above] {$B$};
+
+		\draw[->,thick] (5,-2.5)--(0,-2.5)
+			node[midway,above] {$E_1$};
+
+		\node at (0,-3.5) {$S_A=E_1^a$};
+		\node at (5,-3.5) {$A^{e_1},\ B^{e_2}$};
+		\node at (10,-3.5) {$S_B=E_2^b$};
+
+	\end{tikzpicture}
+	\caption{Interferência de Eva na troca de chaves.}
+	\label{fig:mitm-dhm}
+\end{figure}
+
+Alice acredita estar calculando um segredo em comum com Bob, quando, na verdade, está calculando um segredo em comum com Eva. O mesmo acontece com Bob. De fato, trabalhando módulo $p$, temos
+
+\[
+S_A=E_1^a=g^{ae_1}=A^{e_1}
+\]
+
+e
+
+\[
+S_B=E_2^b=g^{be_2}=B^{e_2}.
+\]
+
+Desta forma, Eva conhece os dois segredos, ainda que não conheça nenhum dos expoentes privados de Alice e Bob.
+
+\begin{Example}
+	Retomemos o exemplo no qual $p=23$, $g=5$, $a=6$ e $b=15$. Se não houvesse interferência de Eva, Alice e Bob estabeleceriam o segredo $S=2$.
+
+	Suponha, entretanto, que Eva escolha $e_1=7$ e $e_2=9$. Então,
+
+	\[
+	E_1=5^7\bmod23=17
+	\]
+
+	e
+
+	\[
+	E_2=5^9\bmod23=11.
+	\]
+
+	Após a substituição dos valores públicos, Alice obtém
+
+	\[
+	S_A=17^6\bmod23=12,
+	\]
+
+	enquanto Bob obtém
+
+	\[
+	S_B=11^{15}\bmod23=10.
+	\]
+
+	Por sua vez, Eva pode calcular estes mesmos valores realizando as exponenciações
+
+	\[
+	8^7\bmod23=12
+	\quad\text{e}\quad
+	19^9\bmod23=10.
+	\]
+\end{Example}
+
+É importante perceber que Eva não descobriu o segredo $S=2$ que seria obtido na troca original. Na verdade, ela impediu que este segredo fosse estabelecido e fez com que Alice e Bob estabelecessem outros segredos, conhecidos por ela.
+
+Se Alice cifrar uma mensagem utilizando uma chave derivada de $S_A$, Eva poderá, conhecendo este segredo e as demais informações necessárias à derivação da chave, decifrar a mensagem. Poderá, ainda, cifrá-la novamente utilizando uma chave derivada de $S_B$ e enviá-la a Bob.
+
+Diferentemente do que ocorria no ataque anterior, aumentar a ordem do grupo não resolve este problema. Afinal, as operações realizadas por Eva são da mesma natureza das operações realizadas por Alice e Bob.
+
+A correção matemática da troca de chaves não nos dá nenhuma informação acerca da identidade dos participantes. A este segundo problema, que já estava presente nos trabalhos de Diffie, Hellman e Merkle, damos o nome de problema da autenticação \cite{diffie1976new,merkle1978secure}.
+
+Uma maneira de contorná-lo consiste em utilizar assinaturas digitais sobre as informações da troca de chaves, cuja validade possa ser verificada a partir de chaves públicas previamente associadas, de maneira confiável, às identidades dos participantes. Desta forma, a substituição dos valores públicos por Eva pode ser detectada.
+
+
+\subsection{A implementação computacional}
+
+Com o intuito de ilustrar os fenômenos estudados neste capítulo, nós desenvolvemos uma aplicação interativa, à qual demos o nome de \textit{DHM Lab}. Os códigos da aplicação foram escritos em JavaScript, com o auxílio de ferramentas de inteligência artificial, e encontram-se no diretório \texttt{dhm-lab} do repositório deste trabalho\footnote{O repositório, contendo os códigos-fonte, os documentos que orientaram a implementação e os resultados dos experimentos, encontra-se disponível em \url{https://github.com/ElianMiguel/diffie_hellman_merkle}.}. A aplicação pode ser acessada abrindo-se o arquivo
+
+\begin{center}
+	\texttt{dhm-lab/dist/DHM-Lab.html}
+\end{center}
+
+em um navegador.
+
+Para as operações aritméticas, utilizamos o tipo \texttt{BigInt} da linguagem JavaScript, que nos permite realizar operações com inteiros de grande tamanho sem os erros de representação associados aos números de ponto flutuante. As operações de aritmética modular, bem como os procedimentos de verificação da ordem dos elementos e de pertinência aos subgrupos, encontram-se no arquivo \texttt{dhm-lab/src/math.js}.
+
+A implementação da troca de chaves consiste essencialmente no procedimento que nós já estudamos:
+
+\[
+\begin{array}{ll}
+	\text{Alice:} & a\leftarrow\text{expoente privado aleatório}\\
+	\text{Bob:} & b\leftarrow\text{expoente privado aleatório}\\[2pt]
+	& A\leftarrow g^a\bmod p\\
+	& B\leftarrow g^b\bmod p\\[2pt]
+	& S_A\leftarrow B^a\bmod p\\
+	& S_B\leftarrow A^b\bmod p.
+\end{array}
+\]
+
+Este procedimento encontra-se no arquivo \texttt{dhm-lab/src/dhm.js}, em particular na função \texttt{exchange}. Todas estas exponenciações são realizadas utilizando o método da exponenciação rápida, implementado na função \texttt{powMod} do arquivo \texttt{math.js}.
+
+Entretanto, para que Alice e Bob possam efetivamente trocar mensagens, nós precisamos ainda utilizar um método de derivação de chaves e um método de cifragem.
+
+Para isto, recorremos à interface criptográfica do próprio navegador (\textit{Web Crypto}). Utilizamos o HKDF-SHA-256 para derivar as chaves a partir do segredo compartilhado e das informações da sessão, e o AES-128-GCM para cifrar e decifrar as mensagens. A derivação é feita independentemente por Alice e Bob, sendo utilizadas chaves distintas para cada direção da comunicação. Estes procedimentos encontram-se no arquivo \texttt{dhm-lab/src/crypto.js}.
+
+Por sua vez, os algoritmos de resolução do Problema do Logaritmo Discreto foram implementados diretamente no arquivo \texttt{dhm-lab/src/attacks.js}. A busca exaustiva, implementada na função \texttt{exhaustive}, pode ser descrita pelo seguinte pseudocódigo:
+
+\begin{center}
+	\begin{tabular}{l}
+		\toprule
+		\textbf{Busca exaustiva} $(p,g,n,h)$\\
+		\midrule
+		$u\leftarrow1$\\
+		\textbf{Para} $x=0,\ldots,n-1$: \\
+		\quad\textbf{Se} $u=h$, retornar $x$\\
+		\quad\textbf{Se} $x<n-1$: \\
+		\qquad $u\leftarrow ug\bmod p$\\
+		\textbf{Fim}\\
+		Retornar ``sem solução''\\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+Já a implementação do BSGS foi dividida em duas partes, precisamente para que pudéssemos estudar separadamente o custo da preparação da tabela e o custo da resolução de cada logaritmo discreto. Estas duas etapas correspondem, respectivamente, às funções \texttt{prepareBsgs} e \texttt{solveBsgs}, presentes no mesmo arquivo.
+
+\begin{center}
+	\begin{tabular}{l}
+		\toprule
+		\textbf{Preparação BSGS} $(p,g,n)$\\
+		\midrule
+		$m\leftarrow\lceil\sqrt{n}\rceil$\\
+		$u\leftarrow1$\\
+		$T\leftarrow\text{tabela vazia}$\\
+		\textbf{Para} $j=0,\ldots,m-1$: \\
+		\quad $T[u]\leftarrow j$\\
+		\quad $u\leftarrow ug\bmod p$\\
+		\textbf{Fim}\\
+		$f\leftarrow u^{-1}\bmod p$\\
+		Retornar $(T,f,m)$\\
+		\bottomrule
+	\end{tabular}
+	\qquad
+	\begin{tabular}{l}
+		\toprule
+		\textbf{Consulta BSGS} $(p,n,h,T,f,m)$\\
+		\midrule
+		$v\leftarrow h$\\
+		\textbf{Para} $i=0,\ldots,\lceil n/m\rceil-1$: \\
+		\quad\textbf{Se} $v\in T$: \\
+		\qquad $j\leftarrow T[v]$\\
+		\qquad Retornar $im+j$\\
+		\quad\textbf{Se} $i<\lceil n/m\rceil-1$: \\
+		\qquad $v\leftarrow vf\bmod p$\\
+		\textbf{Fim}\\
+		Retornar ``sem solução''\\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+A tabela $T$ associa cada potência calculada ao seu respectivo expoente. Consequentemente, não precisamos percorrer toda a primeira lista a cada novo \textit{giant step}. Para isto, utilizamos uma estrutura de dados denominada tabela de dispersão, representada na implementação pelo objeto \texttt{Map} do JavaScript, cuja consulta possui custo constante em média no modelo usual de tabelas de dispersão.
+
+Em nossa implementação, optamos por utilizar sempre $m=\lceil\sqrt{n}\rceil$, ainda que sejam calculados vários logaritmos discretos. Assim sendo, podemos investigar a economia decorrente do reaproveitamento da tabela sem modificar o seu tamanho. A escolha de $m$ em função do número de logaritmos discretos que desejamos calcular, como estudamos anteriormente, constitui uma possível extensão desta implementação.
+
+Evidentemente, a implementação possui também procedimentos de validação dos parâmetros e de verificação das soluções encontradas, além de limites de tempo e de memória, que foram omitidos nos pseudocódigos acima.
+
+A aplicação foi organizada em cinco partes, que seguem, em grande medida, a ordem da exposição deste trabalho. Os exemplos utilizados encontram-se nos arquivos \texttt{presets.js} e \texttt{lessons.js}, ambos no diretório \texttt{dhm-lab/src}.
+
+\begin{enumerate}
+	\item \textbf{Comunicação.} Inicialmente, retomamos o exemplo da troca de chaves com $p=23$ e $g=5$. Em seguida, utilizando parâmetros maiores, permitimos que Alice e Bob efetivamente troquem mensagens cifradas. O leitor pode também observar a comunicação da perspectiva de Eva, tendo acesso apenas ao registro das informações públicas e das mensagens cifradas.
+
+	\item \textbf{Logaritmo discreto.} Nesta parte, comparamos a resolução do problema
+
+	\[
+	5^x\equiv17\pmod{23}
+	\]
+
+	por meio da busca exaustiva e do BSGS. O leitor pode observar os custos de cada algoritmo e inspecionar a tabela dos \textit{baby steps}. A solução encontrada pelos dois métodos é $x=7$.
+
+	\item \textbf{Parâmetros.} Procuramos ilustrar a importância da ordem do elemento $g$. Para isto, comparamos os subgrupos gerados por $2$ e por $3$ em $\mathbb{Z}_{13}^\times$, cujas ordens são, respectivamente, $12$ e $3$. Em seguida, fazemos uma comparação semelhante utilizando um mesmo primo maior e dois subgrupos de ordens $524369$ e $32$. Desta forma, podemos perceber que o tamanho do primo, por si só, não determina o tamanho do problema a ser resolvido por Eva.
+
+	\item \textbf{Pré-computação.} Utilizando cinco logaritmos discretos distintos em uma mesma base, nós comparamos o custo de resolvê-los independentemente com o custo de resolvê-los reaproveitando uma única tabela do BSGS. Neste exemplo, o primeiro procedimento realiza $30$ multiplicações, enquanto o segundo realiza apenas $10$, além das respectivas inversões modulares. A economia de $20$ multiplicações é precisamente aquela prevista pela expressão $(N-1)P$, com $N=5$ e $P=5$.
+
+	\item \textbf{Autenticação.} Por fim, realizamos duas trocas de chaves independentes e verificamos que, em ambas, os participantes obtêm um segredo em comum. Entretanto, em nenhuma delas houve uma verificação da identidade dos participantes. Com isto, procuramos ilustrar a propriedade cuja ausência possibilita o ataque \textit{Man in the Middle}, embora não estejamos realizando o ataque propriamente dito.
+\end{enumerate}
+
+Além deste percurso, a aplicação dispõe de um laboratório no qual nós podemos investigar experimentalmente quatro questões:
+
+\begin{enumerate}
+	\item Como os custos da troca de chaves, da busca exaustiva e do BSGS variam à medida que aumentamos a ordem do grupo?
+
+	\item Qual é a influência da escolha do elemento $g$ sobre o custo de resolver o Problema do Logaritmo Discreto, mantendo-se fixo o primo $p$?
+
+	\item O que acontece com o custo da busca exaustiva se restringirmos o conjunto dos possíveis expoentes privados de Alice?
+
+	\item Quanto trabalho computacional pode ser economizado quando resolvemos sucessivos logaritmos discretos utilizando uma mesma pré-computação?
+\end{enumerate}
+
+Os procedimentos utilizados nestes experimentos encontram-se no seguinte arquivo \texttt{dhm-lab/src/experiments.js}. Para realizar estas comparações, contamos as operações executadas por cada algoritmo, distinguindo as multiplicações modulares, as inversões e as consultas às tabelas, e medimos os respectivos tempos de execução. Os mecanismos de contagem e composição destes custos encontram-se no arquivo \texttt{dhm-lab/src/metrics.js}.
+
+Optamos por utilizar principalmente o número de operações nas comparações, pois os tempos de execução dependem também do computador no qual realizamos os experimentos.
+
+Os resultados podem ser observados por meio de gráficos e tabelas na própria aplicação, cuja construção encontra-se nos arquivos \texttt{charts.js} e \texttt{laboratory.js}. As amostras que acompanham o HTML são reduzidas e encontram-se disponíveis, em formato JSON, no diretório \texttt{dhm-lab/results/demo/}, podendo o leitor realizar novas medições e consultar os dados obtidos.
+
+Para facilitar a consulta aos códigos-fonte, reunimos na tabela abaixo os principais arquivos da implementação. Todos os caminhos são relativos ao diretório \texttt{dhm-lab}.
+
+\begin{table}[H]
+	\centering
+	\begin{tabularx}{\textwidth}{lX}
+		\toprule
+		Arquivo ou diretório & Conteúdo\\
+		\midrule
+		\texttt{src/math.js} & Aritmética modular e exponenciação rápida.\\
+		\texttt{src/dhm.js} & Troca de chaves e comunicação entre os participantes.\\
+		\texttt{src/crypto.js} & Derivação de chaves, cifragem e decifragem.\\
+		\texttt{src/attacks.js} & Busca exaustiva, BSGS e reaproveitamento da tabela.\\
+		\texttt{src/presets.js} & Parâmetros dos grupos utilizados.\\
+		\texttt{src/lessons.js} & Exemplos apresentados na aplicação.\\
+		\texttt{src/experiments.js} & Procedimentos experimentais.\\
+		\texttt{src/metrics.js} & Contagem das operações e composição dos custos.\\
+		\texttt{src/charts.js} & Construção dos gráficos.\\
+		\texttt{src/laboratory.js} & Interface dos experimentos.\\
+		\texttt{results/demo/} & Dados obtidos nos experimentos demonstrativos.\\
+		\texttt{tests/} & Testes de verificação da implementação.\\
+		\texttt{docs/} & Documentos de planejamento e especificação.\\
+		\texttt{scripts/build.mjs} & Código utilizado para reunir a aplicação em um único arquivo HTML.\\
+		\texttt{dist/DHM-Lab.html} & Aplicação interativa.\\
+		\bottomrule
+	\end{tabularx}
+	\caption{Organização dos principais arquivos da implementação computacional.}
+	\label{tab:arquivos-implementacao}
+\end{table}
+
+Informações adicionais sobre a execução da aplicação e a realização dos experimentos podem ser encontradas no arquivo \texttt{dhm-lab/README.md}.
+
+É importante ressaltar que a nossa aplicação possui um caráter didático. As comunicações são simuladas localmente, e grande parte dos parâmetros utilizados foi escolhida de modo que os cálculos pudessem ser realizados em um tempo razoável e acompanhados pelo leitor. Não se trata, portanto, de uma implementação destinada a proteger comunicações reais.
+
+O que pretendemos com ela é tornar mais tangível a vantagem computacional que Alice e Bob possuem diante de Eva, bem como mostrar em que circunstâncias esta vantagem pode ser reduzida ou mesmo deixar de existir.
